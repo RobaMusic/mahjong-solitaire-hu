@@ -43,7 +43,9 @@ button {
   display: grid;
   place-content: center;
   padding: 24px;
-  background: radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%), var(--bg);
+  background:
+    radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%),
+    var(--bg);
 }
 
 .home-header,
@@ -198,7 +200,7 @@ select {
   font-size: .82rem;
 }
 
-/* Egyetlen sorban maradó játékfejléc */
+/* Egysoros játékfejléc */
 .game-screen {
   width: 100%;
   height: 100vh;
@@ -207,7 +209,8 @@ select {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
+  background:
+    radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
 }
 
 .gamebar {
@@ -302,7 +305,9 @@ select {
   border: 2px solid #78987a;
   border-radius: 16px;
   background: #15533a;
-  box-shadow: inset 0 0 32px #092d20aa, 0 8px 24px #06180f55;
+  box-shadow:
+    inset 0 0 32px #092d20aa,
+    0 8px 24px #06180f55;
 }
 
 .tile {
@@ -330,7 +335,7 @@ select {
   display: none;
 }
 
-/* Solitaire tábla */
+/* Solitaire */
 .solitaire-scroll {
   display: block;
 }
@@ -361,14 +366,6 @@ select {
   border-radius: 9px;
 }
 
-/* Az oszlop saját réteget kap, a lapok nem keverednek a szomszéd oszlopokkal. */
-.pile.tableau {
-  position: relative;
-  isolation: isolate;
-  border: 1px solid #e8f4e055;
-  background: #073b2820;
-}
-
 .pile.stock,
 .pile.waste,
 .pile.foundation {
@@ -385,12 +382,20 @@ select {
   cursor: pointer;
 }
 
+/* Oszloponként külön rétegezés. */
+.pile.tableau {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #e8f4e055;
+  background: #073b2820;
+}
+
 .pile.empty-target {
   outline: 3px dashed var(--gold);
   outline-offset: -3px;
 }
 
-/* Minden felfordított lap tömör fehér felületet kap. */
+/* Tömör, átlátszatlan kártyák. */
 .card {
   position: absolute;
   top: 3px;
@@ -400,16 +405,12 @@ select {
   display: grid;
   place-items: center;
   overflow: hidden;
+  isolation: isolate;
   padding: 0;
   border: 4px solid #f9f9f5;
   border-radius: 11px;
-
-  /* Kifejezetten átlátszatlan kártyafelület. */
   opacity: 1 !important;
-  background-color: #ffffff !important;
-  background-image: none !important;
-  background-clip: padding-box;
-
+  background: #fff !important;
   box-shadow: 0 3px 8px #05160fbb;
   font-weight: 950;
   backface-visibility: hidden;
@@ -419,19 +420,33 @@ select {
 .card.red {
   color: var(--red-card);
   border-color: #d00019;
-  background-color: #ffffff !important;
+  background: #fff !important;
 }
 
 .card.black {
   color: var(--black-card);
   border-color: #080d0a;
-  background-color: #ffffff !important;
+  background: #fff !important;
 }
 
+/* Biztosan tömör kártyafelület a tartalom mögött. */
+.card.red::before,
+.card.black::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 5px;
+  background: #fff;
+  pointer-events: none;
+}
+
+/* Alsó színjelzés; nincs PIROS/FEKETE felirat. */
 .card.red::after,
 .card.black::after {
   content: "";
   position: absolute;
+  z-index: 3;
   left: 0;
   right: 0;
   bottom: 0;
@@ -469,9 +484,9 @@ select {
 
 .card .corner {
   position: absolute;
+  z-index: 2;
   top: 7px;
   left: 8px;
-  z-index: 2;
   font-size: clamp(22px, 2.1vw, 29px);
   line-height: .98;
   text-align: center;
@@ -488,6 +503,7 @@ select {
 
 .card .card-center {
   position: absolute;
+  z-index: 2;
   inset: 25% 5% 24%;
   display: flex;
   flex-direction: column;
@@ -514,12 +530,14 @@ select {
   line-height: 1;
 }
 
-/* Ne jelenjen meg PIROS/FEKETE felirat a lapokon. */
+/* Régebbi kód esetén se jelenjen meg a színfelirat. */
 .card .color-word {
   display: none !important;
 }
 
 .stock-label {
+  position: relative;
+  z-index: 2;
   color: #fff;
   font-size: 2.2rem;
 }
