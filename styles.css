@@ -416,6 +416,7 @@ select {
   background: linear-gradient(145deg, #fff, #f0f2f0);
 }
 
+/* Erős alsó színjelzés marad, de felirat nem kerül a lapokra. */
 .card.red::after,
 .card.black::after {
   content: "";
@@ -500,31 +501,10 @@ select {
   line-height: 1;
 }
 
+/* A korábban lapokra rajzolt PIROS/FEKETE feliratok elrejtése.
+   A jelölés most a kártyaszegélyből és a szimbólum színéből látszik. */
 .card .color-word {
-  position: absolute;
-  left: 50%;
-  bottom: 9px;
-  z-index: 3;
-  transform: translateX(-50%);
-  padding: 2px 5px;
-  border-radius: 4px;
-  color: #fff;
-  font-size: clamp(9px, 1vw, 12px);
-  line-height: 1.1;
-  letter-spacing: .06em;
-  font-weight: 1000;
-}
-
-.card.red .color-word {
-  background: #b80016;
-}
-
-.card.black .color-word {
-  background: #080d0a;
-}
-
-.card.back .color-word {
-  display: none;
+  display: none !important;
 }
 
 .stock-label {
@@ -601,11 +581,6 @@ select {
 
   .card .face-suit {
     font-size: 34px;
-  }
-
-  .card .color-word {
-    bottom: 8px;
-    font-size: 9px;
   }
 }
 
