@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14251f">
+  <title>Családi játékok</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #14251f;
+      --panel: #20372f;
+      --panel2: #29463b;
+      --text: #f5f1e8;
+      --muted: #c2d0c7;
+      --accent: #f2c66d;
+      --green: #5e9d78;
+      --red: #d57b70;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, select, input { font: inherit; }
+    button {
+      color: var(--text); background: var(--panel2);
+      border: 1px solid #527160; border-radius: 10px;
+      padding: 10px 14px; cursor: pointer; touch-action: manipulation;
+    }
+    button:hover { filter: brightness(1.12); }
+    button:disabled { opacity: .5; cursor: default; }
+    .wrap { max-width: 1100px; margin: auto; padding: 20px; }
+    header, .bar, .controls, .profile-row {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+    header { justify-content: space-between; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 0 0 12px; }
+    h2 { margin: 0 0 12px; }
+    .panel {
+      background: var(--panel); border: 1px solid #395648;
+      border-radius: 16px; padding: 16px; margin: 14px 0;
+    }
+    .muted { color: var(--muted); }
+    .bar { justify-content: space-between; }
+    .tabs { display: flex; gap: 8px; }
+    .tabs button.active { background: var(--accent); color: #17251f; font-weight: 700; }
+    .profile-row { margin-top: 12px; }
+    select, input {
+      color: var(--text); background: #13231d; border: 1px solid #527160;
+      border-radius: 9px; padding: 10px;
+    }
+    .status { min-height: 1.5em; color: var(--accent); font-weight: 600; }
+    .board-scroll { overflow: auto; padding: 8px 2px 14px; }
+    .mahjong-board {
+      position: relative; margin: 0 auto; min-height: 200px;
+      background: #1a4c3b; border: 3px solid #517b60; border-radius: 14px;
+      box-shadow: inset 0 0 30px #102e25;
+    }
+    .tile {
+      position: absolute; width: 54px; height: 66px;
+      border: 0; border-radius: 8px; padding: 2px;
+      background: #f3e8c8; color: #234333; font-size: 29px;
+      box-shadow: 0 4px 0 #b6a77e, 1px 5px 6px #07150f;
+      display: grid; place-items: center;
+    }
+    .tile.selected { outline: 4px solid var(--accent); transform: translateY(-5px); }
+    .tile.blocked { filter: brightness(.67); }
+    .tile.removed { display: none; }
+    .sol-board {
+      display: grid; grid-template-columns: repeat(7, minmax(54px, 1fr));
+      gap: 8px; min-width: 540px; padding: 6px;
+    }
+    .sol-scroll { overflow-x: auto; }
+    .pile {
+      position: relative; min-height: 112px; background: #1a4c3b;
+      border: 1px solid #537966; border-radius: 9px;
+    }
+    .pile.foundation, .pile.stock, .pile.waste { height: 92px; min-height: 92px; }
+    .card {
+      position: absolute; width: 54px; height: 76px; left: 3px; top: 3px;
+      display: grid; place-items: center; border-radius: 7px;
+      background: #fffdf5; color: #202820; border: 1px solid #ccc;
+      font-weight: 700; line-height: 1.05; text-align: center;
+      box-shadow: 0 2px 4px #08150f; padding: 2px;
+    }
+    .card.red { color: #c53232; }
+    .card.back {
+      color: #fff; background: repeating-linear-gradient(45deg,#315a93,#315a93 5px,#466fa7 5px,#466fa7 10px);
+    }
+    .card.selected { outline: 3px solid var(--accent); z-index: 5; }
+    .pile-target { outline: 2px dashed var(--accent); }
+    .tableau { min-height: 330px; }
+    .tableau .card { cursor: pointer; }
+    .top-row { display: contents; }
+    .tiny { font-size: .85rem; }
+    @media(max-width:650px) {
+      .wrap { padding: 12px; }
+      .panel { padding: 12px; }
+      .tile { width: 44px; height: 56px; font-size: 24px; }
+      .mahjong-board { transform-origin: top left; }
+      .controls button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🌿 Családi játékok</h1>
+      <div class="muted">Reklámmentes • magyar nyelvű • egy eszközön tárolt profilokkal</div>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="bar">
+      <div class="tabs">
+        <button id="tabMahjong" class="active">🀄 Mahjong</button>
+        <button id="tabSolitaire">🃏 Solitaire</button>
+      </div>
+      <div class="profile-row">
+        <label for="profileSelect">Játékos:</label>
+        <select id="profileSelect"></select>
+        <button id="addProfile">＋ Új játékos</button>
+        <button id="deleteProfile">Profil törlése</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="mahjongView" class="panel">
+    <div class="bar">
+      <div>
+        <h2>Egyszemélyes Mahjong Solitaire</h2>
+        <div id="mahLevel" class="muted"></div>
+      </div>
+      <div class="controls">
+        <button id="newMahjong">Új pálya</button>
+        <button id="shuffleMahjong">Keverés</button>
+      </div>
+    </div>
+    <p class="tiny muted">Párosíts két egyforma, szabad lapkát. Egy lapka akkor szabad, ha nincs fölötte másik, és legalább az egyik oldala nyitott.</p>
+    <div id="mahStatus" class="status" aria-live="polite"></div>
+    <div class="board-scroll"><div id="mahBoard" class="mahjong-board"></div></div>
+  </main>
+
+  <main id="solitaireView" class="panel" hidden>
+    <div class="bar">
+      <div>
+        <h2>Klondike Solitaire</h2>
+        <div id="solLevel" class="muted"></div>
+      </div>
+      <div class="controls">
+        <button id="newSolitaire">Új parti</button>
+        <button id="resetSolLevel">Vissza az 1. szintre</button>
+      </div>
+    </div>
+    <p class="tiny muted">Válassz egy lapot, majd a célkupacot vagy egy szabályos oszlopot. A 3. szinttől hármasával húzol.</p>
+    <div id="solStatus" class="status" aria-live="polite"></div>
+    <div class="sol-scroll"><div id="solBoard" class="sol-board"></div></div>
+  </main>
+
+  <section class="panel tiny muted">
+    A játékosprofilok és a szintek ezen a böngészőn, ezen az eszközön maradnak. Nincs fiók és nincs felhőszinkronizálás.
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORE = "csaladiJatekok_v1";
+  const defaultData = {
+    users: [{ name: "Játékos 1", mahLevel: 1, solLevel: 1 }],
+    active: 0
+  };
+  let data;
+  try { data = JSON.parse(localStorage.getItem(STORE)) || defaultData; }
+  catch { data = defaultData; }
+  if (!data.users?.length) data = defaultData;
+  data.active = Math.min(Math.max(0, data.active || 0), data.users.length - 1);
+
+  const $ = id => document.getElementById(id);
+  const current = () => data.users[data.active];
+  function save() { localStorage.setItem(STORE, JSON.stringify(data)); }
+  function setStatus(id, text) { $(id).textContent = text; }
+  function profileUI() {
+    const sel = $("profileSelect");
+    sel.innerHTML = "";
+    data.users.forEach((u, i) => {
+      const o = document.createElement("option");
+      o.value = i; o.textContent = u.name;
+      sel.appendChild(o);
+    });
+    sel.value = data.active;
+  }
+  profileUI();
+
+  $("profileSelect").onchange = () => {
+    data.active = Number($("profileSelect").value);
+    save(); startMahjong(); startSolitaire();
+  };
+  $("addProfile").onclick = () => {
+    const name = prompt("Írd be a játékos nevét:");
+    if (!name?.trim()) return;
+    data.users.push({ name: name.trim().slice(0, 24), mahLevel: 1, solLevel: 1 });
+    data.active = data.users.length - 1;
+    save(); profileUI(); startMahjong(); startSolitaire();
+  };
+  $("deleteProfile").onclick = () => {
+    if (data.users.length <= 1) { alert("Legalább egy játékosprofilnak maradnia kell."); return; }
+    if (!confirm(`Biztosan törlöd ezt a profilt: ${current().name}?`)) return;
+    data.users.splice(data.active, 1);
+    data.active = Math.max(0, data.active - 1);
+    save(); profileUI(); startMahjong(); startSolitaire();
+  };
+
+  function showGame(which) {
+    const mah = which === "mahjong";
+    $("mahjongView").hidden = !mah;
+    $("solitaireView").hidden = mah;
+    $("tabMahjong").classList.toggle("active", mah);
+    $("tabSolitaire").classList.toggle("active", !mah);
+  }
+  $("tabMahjong").onclick = () => showGame("mahjong");
+  $("tabSolitaire").onclick = () => showGame("solitaire");
+
+  // -------- Mahjong Solitaire --------
+  const faces = ["🀇","🀈","🀉","🀊","🀋","🀌","🀍","🀎","🀏",
+    "🀙","🀚","🀛","🀜","🀝","🀞","🀟","🀠","🀡",
+    "🀐","🀑","🀒","🀓","🀔","🀕","🀖","🀗","🀘",
+    "🌸","🌼","🌺","🌻","🍁","🍂","🎋","🐉","🀄"];
+  let mahTiles = [], mahSelected = null, mahCols = 9, mahRows = 0;
+
+  function shuffleArray(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function mahFree(t) {
+    if (t.removed) return false;
+    const covered = mahTiles.some(o => !o.removed && o !== t &&
+      o.layer > t.layer && o.x === t.x && o.y === t.y);
+    if (covered) return false;
+    const left = mahTiles.some(o => !o.removed && o.layer === t.layer &&
+      o.y === t.y && o.x === t.x - 1);
+    const right = mahTiles.some(o => !o.removed && o.layer === t.layer &&
+      o.y === t.y && o.x === t.x + 1);
+    return !left || !right;
+  }
+  function makeMahjong() {
+    const level = current().mahLevel;
+    const pairCount = Math.min(18 + (level - 1) * 4, 54);
+    const tileCount = pairCount * 2;
+    mahCols = level < 3 ? 8 : 10;
+    const positions = [];
+    for (let i = 0; i < tileCount; i++) {
+      positions.push({ x: i % mahCols, y: Math.floor(i / mahCols), layer: 0 });
+    }
+    mahRows = Math.ceil(tileCount / mahCols);
+    const deck = [];
+    for (let i = 0; i < pairCount; i++) {
+      const face = faces[i % faces.length];
+      deck.push(face, face);
+    }
+    shuffleArray(deck);
+    mahTiles = positions.map((p, i) => ({ ...p, face: deck[i], removed: false }));
+    mahSelected = null;
+    renderMahjong();
+    $("mahLevel").textContent = `${current().name} • ${level}. szint • ${pairCount} pár`;
+    setStatus("mahStatus", "Jó játékot!");
+  }
+  function renderMahjong() {
+    const board = $("mahBoard");
+    const tileW = innerWidth <= 650 ? 44 : 54;
+    const tileH = innerWidth <= 650 ? 56 : 66;
+    const gapX = tileW + 5, gapY = tileH + 8;
+    board.style.width = `${mahCols * gapX + 14}px`;
+    board.style.height = `${mahRows * gapY + 14}px`;
+    board.innerHTML = "";
+    mahTiles.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.className = "tile" + (mahFree(t) ? "" : " blocked") +
+        (mahSelected === i ? " selected" : "") + (t.removed ? " removed" : "");
+      b.textContent = t.face;
+      b.style.left = `${7 + t.x * gapX - t.layer * 7}px`;
+      b.style.top = `${7 + t.y * gapY - t.layer * 7}px`;
+      b.style.zIndex = String(t.layer + 1);
+      b.setAttribute("aria-label", `Mahjong lapka ${t.face}`);
+      b.onclick = () => selectMahjong(i);
+      board.appendChild(b);
+    });
+  }
+  function selectMahjong(i) {
+    const t = mahTiles[i];
+    if (!mahFree(t)) { setStatus("mahStatus", "Ez a lapka most nem szabad."); return; }
+    if (mahSelected === null) {
+      mahSelected = i; renderMahjong(); return;
+    }
+    if (mahSelected === i) { mahSelected = null; renderMahjong(); return; }
+    const prev = mahTiles[mahSelected];
+    if (prev.face === t.face) {
+      prev.removed = true; t.removed = true; mahSelected = null;
+      const left = mahTiles.filter(x => !x.removed).length;
+      if (!left) {
+        current().mahLevel++;
+        save();
+        renderMahjong();
+        $("mahLevel").textContent = `${current().name} • ${current().mahLevel - 1}. szint teljesítve!`;
+        setStatus("mahStatus", "Gratulálok! A következő szint feloldva.");
+        return;
+      }
+      setStatus("mahStatus", `Szép! Még ${left} lapka van a táblán.`);
+    } else {
+      mahSelected = i;
+      setStatus("mahStatus", "Nem egyformák — válassz másik párt.");
+    }
+    renderMahjong();
+  }
+  function startMahjong() { makeMahjong(); }
+  $("newMahjong").onclick = startMahjong;
+  $("shuffleMahjong").onclick = () => {
+    const remaining = mahTiles.filter(t => !t.removed);
+    const facesLeft = shuffleArray(remaining.map(t => t.face));
+    remaining.forEach((t, i) => t.face = facesLeft[i]);
+    mahSelected = null; renderMahjong();
+    setStatus("mahStatus", "A megmaradt lapkák összekeverve.");
+  };
+  addEventListener("resize", renderMahjong);
+
+  // -------- Klondike Solitaire --------
+  const suits = ["♠","♥","♦","♣"];
+  const suitName = { "♠":"pikk", "♥":"kőr", "♦":"káró", "♣":"treff" };
+  const rankName = r => r === 1 ? "Ász" : r === 11 ? "Bubi" :
+    r === 12 ? "Dáma" : r === 13 ? "Király" : String(r);
+  let stock = [], waste = [], foundations = [[],[],[],[]], tableau = [];
+  let solSelected = null;
+
+  function newDeck() {
+    const d = [];
+    for (const s of suits) for (let r = 1; r <= 13; r++) d.push({ s, r, up: false });
+    return shuffleArray(d);
+  }
+  function startSolitaire() {
+    const deck = newDeck();
+    tableau = Array.from({ length: 7 }, (_, col) => {
+      const pile = deck.splice(0, col + 1);
+      pile.forEach((c, i) => c.up = i === pile.length - 1);
+      return pile;
+    });
+    stock = deck; waste = []; foundations = [[],[],[],[]]; solSelected = null;
+    renderSolitaire();
+    const lvl = current().solLevel;
+    $("solLevel").textContent = `${current().name} • ${lvl}. szint • húzás: ${lvl < 3 ? "1 lap" : "3 lap"}`;
+    setStatus("solStatus", "Válassz egy lapot vagy húzz a pakliból.");
+  }
+  function cardColor(c) { return c.s === "♥" || c.s === "♦" ? "red" : ""; }
+  function cardText(c) { return `${rankName(c.r)}<br>${c.s}`; }
+  function renderSolitaire() {
+    const root = $("solBoard");
+    root.innerHTML = "";
+    const top = document.createElement("div");
+    top.className = "top-row";
+    // Stock
+    const st = document.createElement("div");
+    st.className = "pile stock";
+    st.setAttribute("role", "button"); st.setAttribute("aria-label", "Húzópakli");
+    if (stock.length) {
+      const b = document.createElement("button");
+      b.className = "card back"; b.textContent = "◆"; b.onclick = drawStock; st.appendChild(b);
+    } else {
+      st.innerHTML = '<span class="muted tiny">↻</span>'; st.onclick = recycleStock;
+    }
+    root.appendChild(st);
+    // Waste
+    const wa = document.createElement("div"); wa.className = "pile waste";
+    wa.onclick = () => { if (waste.length) selectCard({ type: "waste", index: waste.length - 1 }); };
+    if (waste.length) {
+      const c = waste[waste.length - 1];
+      const b = document.createElement("button");
+      b.className = `card ${cardColor(c)}`; b.innerHTML = cardText(c);
+      b.onclick = e => { e.stopPropagation(); selectCard({ type:"waste", index:waste.length - 1 }); };
+      if (solSelected?.type === "waste") b.classList.add("selected");
+      wa.appendChild(b);
+    }
+    root.appendChild(wa);
+    // spacer
+    const spacer = document.createElement("div"); root.appendChild(spacer);
+    // Foundations
+    for (let f = 0; f < 4; f++) {
+      const p = document.createElement("div");
+      p.className = "pile foundation" + (solSelected?.type === "targetF" && solSelected.index === f ? " pile-target" : "");
+      p.dataset.foundation = f;
+      const pile = foundations[f];
+      if (pile.length) {
+        const c = pile[pile.length - 1];
+        const b = document.createElement("button"); b.className = `card ${cardColor(c)}`;
+        b.innerHTML = cardText(c); p.appendChild(b);
+      } else p.innerHTML = `<span class="muted">${suits[f]}</span>`;
+      p.onclick = () => targetFoundation(f);
+      root.appendChild(p);
+    }
+    // Tableau columns
+    tableau.forEach((pile, col) => {
+      const holder = document.createElement("div");
+      holder.className = "pile tableau";
+      holder.dataset.col = col;
+      holder.onclick = e => {
+        if (e.target === holder) targetTableau(col);
+      };
+      pile.forEach((c, index) => {
+        const b = document.createElement("button");
+        b.className = "card" + (c.up ? ` ${cardColor(c)}` : " back");
+        b.style.top = `${3 + index * (c.up ? 25 : 12)}px`;
+        b.innerHTML = c.up ? cardText(c) : "◆";
+        b.onclick = e => {
+          e.stopPropagation();
+          if (!c.up) { flipTop(col); return; }
+          selectCard({ type: "tableau", col, index });
+        };
+        if (solSelected?.type === "tableau" && solSelected.col === col && index >= solSelected.index)
+          b.classList.add("selected");
+        holder.appendChild(b);
+      });
+      root.appendChild(holder);
+    });
+  }
+  function drawStock() {
+    if (!stock.length) { recycleStock(); return; }
+    const drawCount = current().solLevel < 3 ? 1 : 3;
+    for (let i = 0; i < drawCount && stock.length; i++) {
+      const c = stock.pop(); c.up = true; waste.push(c);
+    }
+    solSelected = null; renderSolitaire();
+  }
+  function recycleStock() {
+    if (stock.length || !waste.length) return;
+    stock = waste.reverse().map(c => ({ ...c, up: false }));
+    waste = []; solSelected = null; renderSolitaire();
+  }
+  function flipTop(col) {
+    const p = tableau[col];
+    if (p.length && !p[p.length - 1].up) p[p.length - 1].up = true;
+    renderSolitaire();
+  }
+  function getSelectedCards() {
+    if (!solSelected) return [];
+    if (solSelected.type === "waste") return [waste[waste.length - 1]];
+    if (solSelected.type === "tableau")
+      return tableau[solSelected.col].slice(solSelected.index);
+    return [];
+  }
+  function selectCard(sel) {
+    if (solSelected?.type === sel.type &&
+        solSelected.col === sel.col && solSelected.index === sel.index) {
+      solSelected = null;
+    } else solSelected = sel;
+    renderSolitaire();
+  }
+  function removeSelected() {
+    if (solSelected.type === "waste") return waste.pop();
+    const p = tableau[solSelected.col];
+    const moved = p.splice(solSelected.index);
+    if (p.length && !p[p.length - 1].up) p[p.length - 1].up = true;
+    return moved;
+  }
+  function isValidTableau(cards, col) {
+    const c = cards[0], dest = tableau[col];
+    if (!c || (solSelected?.type === "tableau" && solSelected.col === col)) return false;
+    if (!dest.length) return c.r === 13;
+    const top = dest[dest.length - 1];
+    return top.up && cardColor(top) !== cardColor(c) && top.r === c.r + 1;
+  }
+  function targetTableau(col) {
+    if (!solSelected) return;
+    const cards = getSelectedCards();
+    if (!isValidTableau(cards, col)) {
+      setStatus("solStatus", "Ide csak váltakozó színű, eggyel kisebb lap kerülhet.");
+      return;
+    }
+    const moved = removeSelected();
+    tableau[col].push(...(Array.isArray(moved) ? moved : [moved]));
+    solSelected = null; renderSolitaire(); checkWin();
+  }
+  function targetFoundation(f) {
+    if (!solSelected) return;
+    const cards = getSelectedCards();
+    if (cards.length !== 1) { setStatus("solStatus", "Alapra egyszerre csak egy lap tehető."); return; }
+    const c = cards[0], pile = foundations[f];
+    const valid = pile.length ? pile[pile.length - 1].s === c.s && c.r === pile[pile.length - 1].r + 1 :
+      c.r === 1;
+    if (!valid) { setStatus("solStatus", "Az alapra azonos színű, növekvő sorrendben kerülnek a lapok."); return; }
+    const moved = removeSelected();
+    foundations[f].push(Array.isArray(moved) ? moved[0] : moved);
+    solSelected = null; renderSolitaire(); checkWin();
+  }
+  function checkWin() {
+    if (foundations.reduce((n, p) => n + p.length, 0) === 52) {
+      current().solLevel++;
+      save();
+      $("solLevel").textContent = `${current().name} • ${current().solLevel - 1}. szint teljesítve!`;
+      setStatus("solStatus", "Gratulálok! A következő szint feloldva.");
+    }
+  }
+  $("newSolitaire").onclick = startSolitaire;
+  $("resetSolLevel").onclick = () => {
+    if (!confirm("Visszaállítod ennek a játékosnak a Solitaire-szintjét az 1. szintre?")) return;
+    current().solLevel = 1; save(); startSolitaire();
+    setStatus("solStatus", "Visszaálltál az 1. szintre.");
+  };
+
+  startMahjong();
+  startSolitaire();
+})();
+</script>
+</body>
+</html>
