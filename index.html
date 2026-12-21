@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#123c30">
   <title>Családi játékok</title>
-  <link rel="stylesheet" href="./styles.css?v=8">
-  <script src="./app.js?v=8" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=9">
+  <script src="./app.js?v=9" defer></script>
 </head>
 <body>
   <main class="app">
@@ -30,7 +30,7 @@
           <button class="game-choice selected" data-game="mahjong" type="button">
             <span class="choice-icon">🀄</span>
             <span class="choice-title">Egyszemélyes Mahjong</span>
-            <span class="choice-desc">Párosítsd az egyforma, szabad lapkákat.</span>
+            <span class="choice-desc">Gyűjtsd a lapkákat a tálcára, és párosítsd őket.</span>
             <span id="mahHomeLevel" class="choice-level"></span>
           </button>
 
@@ -42,9 +42,20 @@
           </button>
         </div>
 
+        <div class="size-picker">
+          <label for="mahSize">Mahjong-tábla mérete</label>
+          <select id="mahSize">
+            <option value="36">36 lapka · rövid</option>
+            <option value="72">72 lapka · közepes</option>
+            <option value="108">108 lapka · nagy</option>
+            <option value="144">144 lapka · teljes</option>
+          </select>
+          <span class="size-note">A lapkaszám a táblán és a négymezős tálcán lévő lapkákat együtt jelenti.</span>
+        </div>
+
         <button id="startGame" class="button start-button" type="button">Játék indítása</button>
         <p class="home-footer">
-          A profilok és a haladás ezen az eszközön, ebben a böngészőben tárolódnak.
+          A játékosprofilok és a szintek ezen az eszközön, ebben a böngészőben tárolódnak.
         </p>
       </section>
     </section>
@@ -61,6 +72,8 @@
           <span id="gameLevel"></span>
         </div>
 
+        <span id="mahTimer" class="timer" hidden aria-label="Eltelt játékidő">00:00</span>
+
         <button id="undoButton" class="button header-button"
                 type="button" aria-label="Visszavonás" title="Visszavonás" hidden>
           <span class="button-icon">↶</span><span class="button-label"> Visszavonás</span>
@@ -75,15 +88,25 @@
                 type="button" hidden></button>
 
         <button id="newGame" class="button header-button"
-                type="button" aria-label="Új parti" title="Új parti">
-          <span class="button-icon">＋</span><span class="button-label"> Új parti</span>
+                type="button" aria-label="Új játék" title="Új játék">
+          <span class="button-icon">＋</span><span class="button-label"> Új játék</span>
         </button>
       </header>
 
       <div id="gameMessage" class="game-message" aria-live="polite"></div>
 
-      <section id="mahjongGame" class="game-area" hidden>
-        <div class="board-scroll">
+      <section id="mahjongGame" class="game-area mahjong-area" hidden>
+        <div class="mah-topline">
+          <div class="mah-progress">
+            <span id="mahRemaining">Hátralévő lapkák: 0</span>
+            <span id="mahMatched">Párok: 0</span>
+          </div>
+          <div class="tray-label">Párosító tálca</div>
+        </div>
+
+        <div id="mahTray" class="mah-tray" aria-label="Négymezős párosító tálca"></div>
+
+        <div class="board-scroll mahjong-scroll">
           <div id="mahjongBoard" class="mahjong-board"></div>
         </div>
       </section>
