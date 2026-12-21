@@ -198,7 +198,7 @@ select {
   font-size: .82rem;
 }
 
-/* Minden fejléc-elem egyetlen sorban marad. */
+/* Egyetlen sorban maradó játékfejléc */
 .game-screen {
   width: 100%;
   height: 100vh;
@@ -330,7 +330,7 @@ select {
   display: none;
 }
 
-/* Solitaire */
+/* Solitaire tábla */
 .solitaire-scroll {
   display: block;
 }
@@ -361,6 +361,14 @@ select {
   border-radius: 9px;
 }
 
+/* Az oszlop saját réteget kap, a lapok nem keverednek a szomszéd oszlopokkal. */
+.pile.tableau {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #e8f4e055;
+  background: #073b2820;
+}
+
 .pile.stock,
 .pile.waste,
 .pile.foundation {
@@ -377,16 +385,12 @@ select {
   cursor: pointer;
 }
 
-.pile.tableau {
-  border: 1px solid #e8f4e055;
-  background: #073b2820;
-}
-
 .pile.empty-target {
   outline: 3px dashed var(--gold);
   outline-offset: -3px;
 }
 
+/* Minden felfordított lap tömör fehér felületet kap. */
 .card {
   position: absolute;
   top: 3px;
@@ -399,24 +403,31 @@ select {
   padding: 0;
   border: 4px solid #f9f9f5;
   border-radius: 11px;
-  background: #fff;
+
+  /* Kifejezetten átlátszatlan kártyafelület. */
+  opacity: 1 !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  background-clip: padding-box;
+
   box-shadow: 0 3px 8px #05160fbb;
   font-weight: 950;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .card.red {
   color: var(--red-card);
   border-color: #d00019;
-  background: linear-gradient(145deg, #fff, #fff4f4);
+  background-color: #ffffff !important;
 }
 
 .card.black {
   color: var(--black-card);
   border-color: #080d0a;
-  background: linear-gradient(145deg, #fff, #f0f2f0);
+  background-color: #ffffff !important;
 }
 
-/* Erős alsó színjelzés marad, de felirat nem kerül a lapokra. */
 .card.red::after,
 .card.black::after {
   content: "";
@@ -425,6 +436,7 @@ select {
   right: 0;
   bottom: 0;
   height: 8px;
+  pointer-events: none;
 }
 
 .card.red::after {
@@ -436,6 +448,7 @@ select {
 }
 
 .card.back {
+  opacity: 1 !important;
   border: 4px solid #fff;
   color: #fff;
   background: repeating-linear-gradient(
@@ -444,7 +457,7 @@ select {
     #124889 8px,
     #2874c3 8px,
     #2874c3 16px
-  );
+  ) !important;
 }
 
 .card.selected {
@@ -501,8 +514,7 @@ select {
   line-height: 1;
 }
 
-/* A korábban lapokra rajzolt PIROS/FEKETE feliratok elrejtése.
-   A jelölés most a kártyaszegélyből és a szimbólum színéből látszik. */
+/* Ne jelenjen meg PIROS/FEKETE felirat a lapokon. */
 .card .color-word {
   display: none !important;
 }
@@ -584,7 +596,6 @@ select {
   }
 }
 
-/* Kisebb kijelzőn is egy sor: a feliratok helyett ikonok. */
 @media (max-width: 600px) {
   .button-label {
     display: none;
