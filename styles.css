@@ -41,7 +41,6 @@ button {
   touch-action: manipulation;
 }
 
-/* Főmenü */
 .home-screen {
   min-height: 100vh;
   min-height: 100dvh;
@@ -49,7 +48,9 @@ button {
   place-content: center;
   padding: 24px;
   overflow: auto;
-  background: radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%), var(--bg);
+  background:
+    radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%),
+    var(--bg);
 }
 
 .home-header,
@@ -219,7 +220,7 @@ select {
   font-size: .82rem;
 }
 
-/* Egysoros fejléc */
+/* Egysoros játékfejléc */
 .game-screen {
   width: 100%;
   height: 100vh;
@@ -228,7 +229,8 @@ select {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
+  background:
+    radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
 }
 
 .gamebar {
@@ -300,19 +302,18 @@ select {
   font-weight: 850;
 }
 
+/* Az üzenetsáv mindig foglal helyet, így nem tolja el a táblát. */
 .game-message {
-  z-index: 2;
-  flex: 0 0 auto;
-  min-height: 0;
-  padding: 0;
+  flex: 0 0 22px;
+  height: 22px;
+  overflow: hidden;
+  padding: 2px 6px;
   color: #fff2c8;
   background: #10271f99;
   text-align: center;
-  font-size: .82rem;
-}
-
-.game-message:not(:empty) {
-  padding: 2px 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .78rem;
 }
 
 .game-area {
@@ -323,20 +324,21 @@ select {
   flex-direction: column;
 }
 
-/* Mahjong tálca */
+/* Mahjong állandó magasságú felső adatsor és tálca */
 .mahjong-area {
   overflow: hidden;
 }
 
 .mah-topline {
-  flex: 0 0 auto;
-  padding: 4px 8px 2px;
+  flex: 0 0 25px;
+  height: 25px;
+  padding: 2px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   color: #f7f4e9;
-  font-size: .78rem;
+  font-size: .76rem;
 }
 
 .mah-progress {
@@ -352,12 +354,12 @@ select {
 }
 
 .mah-tray {
-  flex: 0 0 auto;
+  flex: 0 0 72px;
+  height: 72px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 7px;
-  width: min(460px, calc(100% - 18px));
-  min-height: 67px;
+  width: min(520px, calc(100% - 18px));
   margin: 2px auto 6px;
   padding: 6px;
   border: 2px solid #bd9a55;
@@ -368,7 +370,7 @@ select {
 
 .tray-slot {
   min-width: 0;
-  min-height: 50px;
+  min-height: 0;
   display: grid;
   place-items: center;
   border: 1px dashed #f2dcaa88;
@@ -381,15 +383,10 @@ select {
   background: transparent;
 }
 
-/* Lapkán csak a nagy ábra látszik, felirat nincs. */
+/* Lapkán csak az ábra, nincs semmilyen felirat. */
 .mah-tile {
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: .78;
-  position: relative;
   display: grid;
   place-items: center;
-  padding: 2px;
   overflow: hidden;
   border: 1px solid #fff4d3;
   border-radius: 8px;
@@ -399,30 +396,37 @@ select {
     0 3px 0 #b19a5e,
     0 4px 5px #07150f99,
     inset 0 1px 2px #fff;
-  font-weight: 900;
 }
 
 .mah-tile .tile-symbol {
   display: block;
-  font-size: clamp(24px, 7vw, 40px);
   line-height: 1;
   text-align: center;
+  user-select: none;
+}
+
+.mah-tray .mah-tile {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  font-size: clamp(28px, 7vw, 46px);
+}
+
+.mah-tray .tile-symbol {
+  font-size: inherit;
 }
 
 .mah-tile.board-tile {
   position: absolute;
   width: var(--tile-w);
   height: var(--tile-h);
-  aspect-ratio: auto;
+  padding: 2px;
   cursor: pointer;
 }
 
 .mah-tile.board-tile .tile-symbol {
-  font-size: clamp(19px, 5vw, 30px);
-}
-
-.mah-tile.board-tile:hover {
-  filter: brightness(1.06);
+  font-size: var(--symbol-size, 30px);
 }
 
 .mah-tile.blocked {
@@ -438,13 +442,13 @@ select {
   cursor: default;
 }
 
-/* Görgethető tábla */
+/* A tábla méretét JavaScript számolja a tényleges játékterületből. */
 .board-scroll {
   flex: 1;
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: 6px 8px 14px;
+  padding: 8px 12px 14px;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
@@ -452,15 +456,14 @@ select {
 
 .mahjong-scroll {
   width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
 .mahjong-board {
-  --tile-w: 42px;
-  --tile-h: 55px;
-  --tile-gap-x: 4px;
-  --tile-gap-y: 5px;
-
   position: relative;
+  flex: 0 0 auto;
   margin: 0 auto;
   border: 2px solid #78987a;
   border-radius: 14px;
@@ -714,29 +717,15 @@ select {
   }
 
   .mah-tray {
-    min-height: 59px;
+    flex-basis: 62px;
+    height: 62px;
     gap: 5px;
     padding: 5px;
     margin-bottom: 3px;
   }
 
-  .tray-slot {
-    min-height: 45px;
-  }
-
-  .mah-tray .mah-tile .tile-symbol {
-    font-size: 28px;
-  }
-
-  .mahjong-board {
-    --tile-w: 39px;
-    --tile-h: 51px;
-    --tile-gap-x: 3px;
-    --tile-gap-y: 4px;
-  }
-
-  .mah-tile.board-tile .tile-symbol {
-    font-size: 23px;
+  .board-scroll {
+    padding: 5px 6px 10px;
   }
 
   .solitaire-board {
@@ -748,27 +737,9 @@ select {
 }
 
 @media (max-width: 390px) {
-  .mahjong-board {
-    --tile-w: 34px;
-    --tile-h: 46px;
-    --tile-gap-x: 2px;
-    --tile-gap-y: 3px;
-  }
-
-  .mah-tile.board-tile .tile-symbol {
-    font-size: 20px;
-  }
-
   .mah-tray {
-    min-height: 54px;
-  }
-
-  .tray-slot {
-    min-height: 40px;
-  }
-
-  .mah-tray .mah-tile .tile-symbol {
-    font-size: 25px;
+    flex-basis: 56px;
+    height: 56px;
   }
 
   .timer {
@@ -790,36 +761,26 @@ select {
     min-height: 30px;
   }
 
+  .game-message {
+    flex-basis: 20px;
+    height: 20px;
+  }
+
   .mah-topline {
+    flex-basis: 22px;
+    height: 22px;
     padding-block: 1px;
   }
 
   .mah-tray {
-    min-height: 48px;
-    width: min(360px, calc(100% - 18px));
+    flex-basis: 46px;
+    height: 46px;
+    width: min(420px, calc(100% - 18px));
     margin-block: 1px 2px;
     padding: 3px;
   }
 
-  .tray-slot {
-    min-height: 38px;
-  }
-
-  .mah-tray .mah-tile {
-    aspect-ratio: 1.05;
-  }
-
-  .mah-tray .mah-tile .tile-symbol {
-    font-size: 22px;
-  }
-
-  .mahjong-board {
-    --tile-w: 38px;
-    --tile-h: 43px;
-    --tile-gap-y: 3px;
-  }
-
-  .mah-tile.board-tile .tile-symbol {
-    font-size: 19px;
+  .mahjong-scroll {
+    align-items: flex-start;
   }
 }
