@@ -1,8 +1,9 @@
 "use strict";
 
 (() => {
-  const STORAGE_KEY = "csaladiJatekok_v6";
+  const STORAGE_KEY = "csaladiJatekok_v7";
   const OLD_KEYS = [
+    "csaladiJatekok_v6",
     "csaladiJatekok_v5",
     "csaladiJatekok_v4",
     "csaladiJatekok_v3",
@@ -57,7 +58,6 @@
   const player = () => data.users[data.active];
 
   let chosenGame = "mahjong";
-
   let mahTiles = [];
   let mahSelected = -1;
   let mahCols = 8;
@@ -101,6 +101,12 @@
     }
   }
 
+  function clearMessage() {
+    if (messageTimer) clearTimeout(messageTimer);
+    messageTimer = null;
+    $("gameMessage").textContent = "";
+  }
+
   function updateHome() {
     const select = $("profileSelect");
     select.innerHTML = "";
@@ -130,7 +136,7 @@
     button.disabled = history.length === 0;
     button.setAttribute(
       "aria-label",
-      history.length ? "Utolsó lépés visszavonása" : "Még nincs visszavonható lépés"
+      history.length ? "Visszavonás" : "Nincs visszavonható lépés"
     );
   }
 
@@ -184,7 +190,7 @@
   $("backHome").addEventListener("click", () => {
     $("gameScreen").hidden = true;
     $("homeScreen").hidden = false;
-    $("gameMessage").textContent = "";
+    clearMessage();
     updateHome();
   });
 
@@ -202,8 +208,8 @@
   function makeMahjongFaces(count) {
     const faces = [];
 
-    for (let n = 1; n <= 9; n++) {
-      faces.push(`${n}萬`, `${n}筒`, `${n}索`);
+    for (let number = 1; number <= 9; number++) {
+      faces.push(`${number}萬`, `${number}筒`, `${number}索`);
     }
 
     faces.push("東", "南", "西", "北", "中", "發", "白");
@@ -216,12 +222,14 @@
     chooseGame("mahjong");
     $("mahjongGame").hidden = false;
     $("solitaireGame").hidden = true;
-    $("gameTitle").textContent = "🀄 Egyszemélyes Mahjong";
+    $("gameTitle").textContent = "🀄 Mahjong";
     $("extraAction").hidden = false;
-    $("extraAction").textContent = "Keverés";
+    $("extraAction").innerHTML =
+      '<span class="button-icon">⤨</span><span class="button-label"> Keverés</span>';
+    $("extraAction").setAttribute("aria-label", "Keverés");
     $("undoButton").hidden = true;
     $("autoButton").hidden = true;
-    $("gameMessage").textContent = "";
+    clearMessage();
 
     const level = player().mahLevel;
     const pairCount = Math.min(18 + (level - 1) * 3, 42);
@@ -401,7 +409,7 @@
     `;
   }
 
-  function stateSnapshot() {
+  function snapshot() {
     return JSON.stringify({
       stock,
       waste,
@@ -413,7 +421,7 @@
   }
 
   function recordUndo() {
-    history.push(stateSnapshot());
+    history.push(snapshot());
     if (history.length > 100) history.shift();
     updateUndoButton();
   }
@@ -430,19 +438,19 @@
     solitaireWon = previous.solitaireWon;
     lastTap = { key: "", time: 0 };
 
+    clearMessage();
     renderSolitaire();
-    showMessage("Az előző lépést visszavontam.");
   }
 
   function startSolitaire() {
     chooseGame("solitaire");
     $("mahjongGame").hidden = true;
     $("solitaireGame").hidden = false;
-    $("gameTitle").textContent = "🂡 Klondike Solitaire";
+    $("gameTitle").textContent = "Klondike";
     $("extraAction").hidden = true;
     $("undoButton").hidden = false;
     $("autoButton").hidden = false;
-    $("gameMessage").textContent = "";
+    clearMessage();
 
     const deck = [];
 
@@ -472,7 +480,7 @@
 
     const level = player().solLevel;
     $("gameLevel").textContent =
-      `${player().name} · ${level}. szint · húzás ${level < 3 ? "1" : "3"} lap`;
+      `${player().name} · ${level}. szint · húzás ${level < 3 ? "1" : "3"}`;
 
     renderSolitaire();
   }
@@ -558,9 +566,7 @@
       const holder = document.createElement("div");
       holder.className = "pile tableau";
 
-      if (!pile.length && selected) {
-        holder.classList.add("empty-target");
-      }
+      if (!pile.length && selected) holder.classList.add("empty-target");
 
       const offsets = pile.map(card => card.faceUp ? stepUp : stepDown);
       const stackHeight = pile.length
@@ -634,7 +640,6 @@
       selected = null;
       lastTap = { key: "", time: 0 };
       renderSolitaire();
-      showMessage("A dobópakli visszakerült a húzópakliba.");
       return;
     }
 
@@ -659,7 +664,6 @@
     recordUndo();
     pile[pile.length - 1].faceUp = true;
     renderSolitaire();
-    showMessage("A lapot felfordítottam.");
   }
 
   function selectedCards() {
@@ -696,16 +700,12 @@
     const cards = selectedCards();
     if (!cards.length) return false;
 
-    if (selected.type === "tableau" && selected.column === column) {
-      return false;
-    }
+    if (selected.type === "tableau" && selected.column === column) return false;
 
     const movingCard = cards[0];
     const destination = tableau[column];
 
-    if (!destination.length) {
-      return movingCard.rank === 13;
-    }
+    if (!destination.length) return movingCard.rank === 13;
 
     const top = destination[destination.length - 1];
 
@@ -727,6 +727,7 @@
     tableau[column].push(...moved);
     selected = null;
     lastTap = { key: "", time: 0 };
+    clearMessage();
     renderSolitaire();
     return true;
   }
@@ -758,6 +759,7 @@
     foundations[index].push(removeSelected()[0]);
     selected = null;
     lastTap = { key: "", time: 0 };
+    clearMessage();
     renderSolitaire();
     checkWin();
     return true;
@@ -775,17 +777,11 @@
       if (!selected || selected.type !== "waste") {
         selected = { type: "waste" };
       }
-
       if (!autoMoveSelected()) renderSolitaire();
       return;
     }
 
-    if (selected?.type === "waste") {
-      selected = null;
-    } else {
-      selected = { type: "waste" };
-    }
-
+    selected = selected?.type === "waste" ? null : { type: "waste" };
     renderSolitaire();
   }
 
@@ -840,29 +836,23 @@
 
     const foundationIndex = foundations.findIndex(pile => {
       if (!pile.length) return card.rank === 1;
-
       const top = pile[pile.length - 1];
       return top.suit === card.suit && card.rank === top.rank + 1;
     });
 
-    if (foundationIndex !== -1) {
-      return moveToFoundation(foundationIndex);
-    }
+    if (foundationIndex !== -1) return moveToFoundation(foundationIndex);
 
     const targetColumn = tableau.findIndex((pile, index) => {
       if (selected.type === "tableau" && selected.column === index) return false;
       if (!pile.length) return card.rank === 13;
 
       const top = pile[pile.length - 1];
-
       return top.faceUp &&
         isRed(top) !== isRed(card) &&
         top.rank === card.rank + 1;
     });
 
-    if (targetColumn !== -1) {
-      return moveToTableau(targetColumn);
-    }
+    if (targetColumn !== -1) return moveToTableau(targetColumn);
 
     showMessage("Most nincs szabályos hely, ahová ez a lap áttehető.");
     return false;
@@ -874,7 +864,7 @@
       return;
     }
 
-    const before = stateSnapshot();
+    const before = snapshot();
     let moved = false;
     let recycled = false;
     let safety = 0;
@@ -929,7 +919,6 @@
           card.faceUp = true;
           waste.push(card);
         }
-
         continue;
       }
 
@@ -953,12 +942,9 @@
 
     selected = null;
     lastTap = { key: "", time: 0 };
+    clearMessage();
     renderSolitaire();
     checkWin();
-
-    if (!solitaireWon) {
-      showMessage("A lehetséges lapokat automatikusan a célkupacokra tettem.", 4000);
-    }
   }
 
   function checkWin() {
