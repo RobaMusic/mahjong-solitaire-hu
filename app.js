@@ -58,6 +58,7 @@
   const player = () => data.users[data.active];
 
   let chosenGame = "mahjong";
+
   let mahTiles = [];
   let mahSelected = -1;
   let mahCols = 8;
@@ -76,7 +77,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
-      // A játék mentés nélkül is működik.
+      // A játék mentés nélkül is használható.
     }
   }
 
@@ -110,6 +111,7 @@
       clearTimeout(messageTimer);
       messageTimer = null;
     }
+
     $("gameMessage").textContent = "";
   }
 
@@ -435,6 +437,15 @@
     });
   }
 
+  function restoreSnapshot(saved) {
+    stock = saved.stock;
+    waste = saved.waste;
+    foundations = saved.foundations;
+    tableau = saved.tableau;
+    selected = saved.selected;
+    solitaireWon = saved.solitaireWon;
+  }
+
   function recordUndo() {
     history.push(snapshot());
 
@@ -449,15 +460,10 @@
     if (!history.length) return;
 
     const previous = JSON.parse(history.pop());
-
-    stock = previous.stock;
-    waste = previous.waste;
-    foundations = previous.foundations;
-    tableau = previous.tableau;
-    selected = previous.selected;
-    solitaireWon = previous.solitaireWon;
+    restoreSnapshot(previous);
     lastTap = { key: "", time: 0 };
 
+    // A visszavonás nem jelenít meg külön üzenetet.
     clearMessage();
     renderSolitaire();
   }
@@ -532,6 +538,7 @@
 
     board.innerHTML = "";
 
+    // Húzópakli
     const stockSlot = document.createElement("div");
     stockSlot.className = "pile stock";
 
@@ -548,6 +555,7 @@
     stockSlot.appendChild(stockButton);
     board.appendChild(stockSlot);
 
+    // Dobópakli
     const wasteSlot = document.createElement("div");
     wasteSlot.className = "pile waste";
 
@@ -567,27 +575,34 @@
     board.appendChild(wasteSlot);
     board.appendChild(document.createElement("div"));
 
+    // Célkupacok: a felső lap most kijelölhető és visszavihető az oszlopokba.
     foundations.forEach((pile, index) => {
       const slot = document.createElement("div");
       slot.className = "pile foundation";
 
       if (pile.length) {
+        const topCard = pile[pile.length - 1];
+        const isSelected =
+          selected?.type === "foundation" &&
+          selected.index === index;
+
         slot.appendChild(createCardButton(
-          pile[pile.length - 1],
-          "",
+          topCard,
+          isSelected ? "selected" : "",
           event => {
             event.stopPropagation();
-            moveToFoundation(index);
+            tapFoundation(index);
           }
         ));
       } else {
         slot.textContent = suits[index];
+        slot.addEventListener("click", () => moveToFoundation(index));
       }
 
-      slot.addEventListener("click", () => moveToFoundation(index));
       board.appendChild(slot);
     });
 
+    // Hét leosztási oszlop
     tableau.forEach((pile, column) => {
       const holder = document.createElement("div");
       holder.className = "pile tableau";
@@ -631,11 +646,6 @@
         }
 
         button.style.top = `${top}px`;
-
-        /*
-         * A később leosztott, felül lévő kártyák kapnak magasabb
-         * rétegszámot, így teljesen eltakarják az alattuk lévő lapot.
-         */
         button.style.zIndex = String(index + 1);
 
         if (
@@ -718,6 +728,11 @@
       return waste.length ? [waste[waste.length - 1]] : [];
     }
 
+    if (selected.type === "foundation") {
+      const pile = foundations[selected.index];
+      return pile.length ? [pile[pile.length - 1]] : [];
+    }
+
     if (selected.type === "tableau") {
       return tableau[selected.column].slice(selected.index);
     }
@@ -730,6 +745,11 @@
 
     if (selected.type === "waste") {
       const card = waste.pop();
+      return card ? [card] : [];
+    }
+
+    if (selected.type === "foundation") {
+      const card = foundations[selected.index].pop();
       return card ? [card] : [];
     }
 
@@ -756,13 +776,17 @@
       return false;
     }
 
-    if (selected.type === "tableau" && selected.column === column) {
+    if (
+      selected.type === "tableau" &&
+      selected.column === column
+    ) {
       return false;
     }
 
     const first = cards[0];
     const destination = tableau[column];
 
+    // Üres oszlopba csak király tehető.
     if (!destination.length) {
       return first.rank === 13;
     }
@@ -783,13 +807,27 @@
     }
 
     recordUndo();
-    tableau[column].push(...removeSelected());
+
+    const movedCards = removeSelected();
+    tableau[column].push(...movedCards);
     selected = null;
     lastTap = { key: "", time: 0 };
 
     clearMessage();
     renderSolitaire();
     return true;
+  }
+
+  function canMoveToFoundation(index, card) {
+    const pile = foundations[index];
+    const top = pile[pile.length - 1];
+
+    if (!top) {
+      return card.rank === 1;
+    }
+
+    return top.suit === card.suit &&
+      card.rank === top.rank + 1;
   }
 
   function moveToFoundation(index) {
@@ -803,14 +841,8 @@
     }
 
     const card = cards[0];
-    const pile = foundations[index];
-    const top = pile[pile.length - 1];
 
-    const valid = top
-      ? top.suit === card.suit && card.rank === top.rank + 1
-      : card.rank === 1;
-
-    if (!valid) {
+    if (!canMoveToFoundation(index, card)) {
       showMessage("Az üres célkupacra ász kerül; utána azonos színben növekvő sorrend.");
       return false;
     }
@@ -824,6 +856,46 @@
     renderSolitaire();
     checkWin();
     return true;
+  }
+
+  function tapFoundation(index) {
+    const sameFoundationSelected =
+      selected?.type === "foundation" &&
+      selected.index === index;
+
+    if (sameFoundationSelected) {
+      selected = null;
+      renderSolitaire();
+      return;
+    }
+
+    /*
+     * Ha másik forrás van kijelölve, a célkupacra koppintás
+     * megpróbálja oda tenni a kijelölt lapot.
+     */
+    if (selected) {
+      const cards = selectedCards();
+
+      if (
+        cards.length === 1 &&
+        canMoveToFoundation(index, cards[0])
+      ) {
+        moveToFoundation(index);
+        return;
+      }
+
+      /*
+       * Ha nem volt szabályos célkupac-lépés, az aktuális
+       * kijelölés megmarad; az üzenet nem törli a forrást.
+       */
+      showMessage("Ez a lap nem tehető erre a célkupacra.");
+      return;
+    }
+
+    // Kijelölés nélkül a célkupac legfelső lapja lesz a forrás.
+    selected = { type: "foundation", index };
+    clearMessage();
+    renderSolitaire();
   }
 
   function detectDouble(key) {
@@ -872,14 +944,19 @@
     }
 
     if (selected) {
-      if (selected.type === "tableau" && selected.column === column) {
+      if (
+        selected.type === "tableau" &&
+        selected.column === column
+      ) {
         if (index >= selected.index) {
           selected = { type: "tableau", column, index };
           renderSolitaire();
           return;
         }
       } else if (index === tableau[column].length - 1) {
+        // Ez az ág a foundationből kijelölt lapra is érvényes.
         if (moveToTableau(column)) return;
+
         renderSolitaire();
         return;
       }
@@ -904,23 +981,19 @@
 
     const isGroup = cards.length > 1;
 
+    // Egyetlen lap először megpróbál a megfelelő célkupacra kerülni.
     if (!isGroup) {
       const card = cards[0];
-
-      const foundationIndex = foundations.findIndex(pile => {
-        if (!pile.length) {
-          return card.rank === 1;
-        }
-
-        const top = pile[pile.length - 1];
-        return top.suit === card.suit && card.rank === top.rank + 1;
-      });
+      const foundationIndex = foundations.findIndex((pile, index) =>
+        canMoveToFoundation(index, card)
+      );
 
       if (foundationIndex !== -1) {
         return moveToFoundation(foundationIndex);
       }
     }
 
+    // Egy lap vagy lapcsoport megfelelő oszlopának keresése.
     const first = cards[0];
 
     const targetColumn = tableau.findIndex((pile, index) => {
@@ -961,8 +1034,8 @@
       return;
     }
 
-    const before = snapshot();
-    let moved = false;
+    const before = JSON.parse(snapshot());
+    let movedToFoundation = false;
     let recycled = false;
     let safety = 0;
 
@@ -972,18 +1045,14 @@
 
       if (waste.length) {
         const card = waste[waste.length - 1];
+        const index = foundations.findIndex((pile, i) =>
+          canMoveToFoundation(i, card)
+        );
 
-        const foundationIndex = foundations.findIndex(pile => {
-          if (!pile.length) return card.rank === 1;
-
-          const top = pile[pile.length - 1];
-          return top.suit === card.suit && card.rank === top.rank + 1;
-        });
-
-        if (foundationIndex !== -1) {
-          foundations[foundationIndex].push(waste.pop());
+        if (index !== -1) {
+          foundations[index].push(waste.pop());
           madeMove = true;
-          moved = true;
+          movedToFoundation = true;
         }
       }
 
@@ -993,18 +1062,14 @@
           if (!pile.length) continue;
 
           const card = pile[pile.length - 1];
+          const index = foundations.findIndex((foundation, i) =>
+            canMoveToFoundation(i, card)
+          );
 
-          const foundationIndex = foundations.findIndex(foundation => {
-            if (!foundation.length) return card.rank === 1;
-
-            const top = foundation[foundation.length - 1];
-            return top.suit === card.suit && card.rank === top.rank + 1;
-          });
-
-          if (foundationIndex !== -1) {
-            foundations[foundationIndex].push(pile.pop());
+          if (index !== -1) {
+            foundations[index].push(pile.pop());
             madeMove = true;
-            moved = true;
+            movedToFoundation = true;
             break;
           }
         }
@@ -1029,7 +1094,6 @@
           ...card,
           faceUp: false
         }));
-
         waste = [];
         recycled = true;
         continue;
@@ -1038,12 +1102,14 @@
       break;
     }
 
-    if (!moved) {
+    if (!movedToFoundation) {
+      restoreSnapshot(before);
+      renderSolitaire();
       showMessage("Most nincs automatikusan befejezhető lépés.");
       return;
     }
 
-    history.push(before);
+    history.push(JSON.stringify(before));
 
     if (history.length > 100) {
       history.shift();
