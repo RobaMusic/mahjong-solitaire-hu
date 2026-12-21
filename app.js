@@ -1,8 +1,9 @@
 "use strict";
 
 (() => {
-  const STORAGE_KEY = "csaladiJatekok_v5";
+  const STORAGE_KEY = "csaladiJatekok_v6";
   const OLD_KEYS = [
+    "csaladiJatekok_v5",
     "csaladiJatekok_v4",
     "csaladiJatekok_v3",
     "csaladiJatekok_v2"
@@ -75,7 +76,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
-      // A játék működik akkor is, ha a böngésző nem engedélyezi a mentést.
+      // A játék mentés nélkül is működik.
     }
   }
 
@@ -118,6 +119,7 @@
 
   function chooseGame(game) {
     chosenGame = game;
+
     document.querySelectorAll(".game-choice").forEach(button => {
       button.classList.toggle("selected", button.dataset.game === game);
     });
@@ -195,7 +197,7 @@
   $("undoButton").addEventListener("click", undoMove);
   $("autoButton").addEventListener("click", autoFinish);
 
-  // ---------- Mahjong ----------
+  // ---------------- Mahjong ----------------
 
   function makeMahjongFaces(count) {
     const faces = [];
@@ -369,7 +371,7 @@
     showMessage("A megmaradt lapkákat összekevertem.");
   }
 
-  // ---------- Solitaire ----------
+  // ---------------- Solitaire ----------------
 
   function rankLabel(rank) {
     if (rank === 1) return "A";
@@ -384,13 +386,18 @@
   }
 
   function cardMarkup(card) {
-    const label = rankLabel(card.rank);
+    const colorWord = isRed(card) ? "PIROS" : "FEKETE";
     const faceCard = card.rank >= 11;
+    const centerMarkup = faceCard
+      ? `<span class="face-rank">${rankLabel(card.rank)}</span>
+         <span class="face-suit">${card.suit}</span>`
+      : `<span class="big-suit">${card.suit}</span>`;
 
     return `
-      <span class="corner">${label}<br>${card.suit}</span>
-      <span class="${faceCard ? "face-mark" : "big-suit"}">${faceCard ? label : card.suit}</span>
-      <span class="corner bottom">${label}<br>${card.suit}</span>
+      <span class="corner">${rankLabel(card.rank)}<br>${card.suit}</span>
+      <span class="card-center">${centerMarkup}</span>
+      <span class="corner bottom">${rankLabel(card.rank)}<br>${card.suit}</span>
+      <span class="color-word">${colorWord}</span>
     `;
   }
 
@@ -475,6 +482,10 @@
     button.className =
       `card ${isRed(card) ? "red" : "black"} ${extraClass || ""}`;
     button.innerHTML = cardMarkup(card);
+    button.setAttribute(
+      "aria-label",
+      `${rankLabel(card.rank)} ${isRed(card) ? "piros" : "fekete"} ${card.suit}`
+    );
     button.addEventListener("click", handler);
     return button;
   }
@@ -482,9 +493,9 @@
   function renderSolitaire() {
     const board = $("solitaireBoard");
     const style = getComputedStyle(board);
-    const stepUp = parseFloat(style.getPropertyValue("--step-up")) || 38;
-    const stepDown = parseFloat(style.getPropertyValue("--step-down")) || 24;
-    const cardHeight = parseFloat(style.getPropertyValue("--card-h")) || 130;
+    const stepUp = parseFloat(style.getPropertyValue("--step-up")) || 40;
+    const stepDown = parseFloat(style.getPropertyValue("--step-down")) || 25;
+    const cardHeight = parseFloat(style.getPropertyValue("--card-h")) || 142;
 
     board.innerHTML = "";
 
@@ -493,13 +504,13 @@
 
     const stockButton = document.createElement("button");
     stockButton.className = `card ${stock.length ? "back" : ""}`;
+    stockButton.innerHTML = stock.length
+      ? '<span class="stock-label">✦</span>'
+      : '<span class="stock-label">↻</span>';
     stockButton.setAttribute(
       "aria-label",
       stock.length ? "Lap húzása" : "Pakli visszaforgatása"
     );
-    stockButton.innerHTML = stock.length
-      ? '<span class="stock-label">✦</span>'
-      : '<span class="stock-label">↻</span>';
     stockButton.addEventListener("click", drawStock);
     stockSlot.appendChild(stockButton);
     board.appendChild(stockSlot);
@@ -571,9 +582,14 @@
         if (card.faceUp) {
           button.classList.add(isRed(card) ? "red" : "black");
           button.innerHTML = cardMarkup(card);
+          button.setAttribute(
+            "aria-label",
+            `${rankLabel(card.rank)} ${isRed(card) ? "piros" : "fekete"} ${card.suit}`
+          );
         } else {
           button.classList.add("back");
           button.innerHTML = '<span class="stock-label">✦</span>';
+          button.setAttribute("aria-label", "Lefordított lap");
         }
 
         button.style.top = `${top}px`;
@@ -759,6 +775,7 @@
       if (!selected || selected.type !== "waste") {
         selected = { type: "waste" };
       }
+
       if (!autoMoveSelected()) renderSolitaire();
       return;
     }
@@ -790,17 +807,13 @@
 
     if (selected) {
       if (selected.type === "tableau" && selected.column === column) {
-        // A kijelölt lapcsoporton belül koppintott: új kijelölés.
         if (index >= selected.index) {
           selected = { type: "tableau", column, index };
           renderSolitaire();
           return;
         }
       } else if (index === tableau[column].length - 1) {
-        // Céloszlop legfelső lapjára koppintás: lépés megkísérlése.
         if (moveToTableau(column)) return;
-
-        // Ha szabálytalan, megtartjuk a forrás kijelölését.
         renderSolitaire();
         return;
       }
@@ -870,7 +883,6 @@
       safety++;
       let madeMove = false;
 
-      // A dobópakli legfelső lapját próbáljuk a célkupacra tenni.
       if (waste.length) {
         const card = waste[waste.length - 1];
         const foundationIndex = foundations.findIndex(pile => {
@@ -886,7 +898,6 @@
         }
       }
 
-      // Ezután az oszlopok tetején lévő lapokat próbáljuk feltenni.
       if (!madeMove) {
         for (let column = 0; column < tableau.length; column++) {
           const pile = tableau[column];
@@ -910,7 +921,6 @@
 
       if (madeMove) continue;
 
-      // Ha nincs lépés, tovább húzunk a pakliból.
       if (stock.length) {
         const count = player().solLevel < 3 ? 1 : 3;
 
@@ -923,8 +933,6 @@
         continue;
       }
 
-      // A dobópaklit legfeljebb egyszer forgatjuk vissza,
-      // hogy a többi lap is sorra kerüljön.
       if (waste.length && !recycled) {
         stock = waste.reverse().map(card => ({ ...card, faceUp: false }));
         waste = [];
@@ -957,7 +965,6 @@
     if (solitaireWon) return;
 
     const total = foundations.reduce((sum, pile) => sum + pile.length, 0);
-
     if (total !== 52) return;
 
     solitaireWon = true;
