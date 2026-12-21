@@ -6,8 +6,6 @@
   --text: #f7f4e9;
   --muted: #bfd0c4;
   --gold: #f3ca70;
-  --green: #226c4e;
-  --green-dark: #12432f;
   --red: #c52b3b;
 }
 
@@ -43,10 +41,7 @@ button {
   touch-action: manipulation;
 }
 
-.app {
-  min-height: 100vh;
-}
-
+.app,
 .screen {
   min-height: 100vh;
 }
@@ -205,7 +200,7 @@ select {
   text-align: center;
 }
 
-/* Játéknézet: a beállítások helyét a tábla kapja */
+/* Játéknézet: a tábla kapja a képernyő nagy részét. */
 .game-screen {
   height: 100vh;
   height: 100dvh;
@@ -328,9 +323,10 @@ select {
 }
 
 .solitaire-board {
-  --card-width: 78px;
-  --card-height: 112px;
-  --column-gap: 12px;
+  --card-width: clamp(96px, 8.8vw, 124px);
+  --card-height: clamp(138px, 12vw, 174px);
+  --column-gap: clamp(10px, 1.2vw, 16px);
+
   display: grid;
   grid-template-columns: repeat(7, var(--card-width));
   grid-template-rows: var(--card-height) minmax(400px, 1fr);
@@ -406,7 +402,13 @@ select {
   border: 3px solid #fff;
   color: white;
   background:
-    repeating-linear-gradient(45deg, #174c91, #174c91 8px, #3577c2 8px, #3577c2 16px);
+    repeating-linear-gradient(
+      45deg,
+      #174c91,
+      #174c91 8px,
+      #3577c2 8px,
+      #3577c2 16px
+    );
 }
 
 .card.selected {
@@ -502,7 +504,6 @@ select {
     --card-height: 94px;
     --column-gap: 7px;
     grid-template-rows: var(--card-height) minmax(360px, 1fr);
-    gap: var(--column-gap);
   }
 
   .pile.tableau {
