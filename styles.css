@@ -198,12 +198,12 @@ select {
   font-size: .82rem;
 }
 
-/* Egy soros játékfejléc */
+/* Minden fejléc-elem egyetlen sorban marad. */
 .game-screen {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  min-height: 320px;
+  min-height: 300px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -212,45 +212,54 @@ select {
 
 .gamebar {
   z-index: 5;
-  flex: 0 0 auto;
-  min-height: 48px;
+  flex: 0 0 48px;
+  height: 48px;
+  min-width: 0;
   display: flex;
+  flex-flow: row nowrap;
   align-items: center;
-  gap: 7px;
-  padding: 5px 8px;
+  gap: 6px;
+  padding: 4px 7px;
+  overflow: hidden;
   background: #10271fee;
   border-bottom: 1px solid #ffffff2c;
 }
 
 .header-button {
   flex: 0 0 auto;
+  min-width: 38px;
   min-height: 36px;
-  padding: 4px 9px;
+  padding: 4px 8px;
   white-space: nowrap;
 }
 
 .game-heading {
+  flex: 1 1 100px;
   min-width: 0;
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
+  align-items: center;
   line-height: 1.12;
+  overflow: hidden;
   text-align: center;
 }
 
-.game-heading strong {
+.game-heading strong,
+.game-heading span {
+  display: block;
+  max-width: 100%;
   overflow: hidden;
-  font-size: .9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.game-heading strong {
+  font-size: .9rem;
+}
+
 .game-heading span {
-  overflow: hidden;
   color: var(--gold);
-  font-size: .7rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: .68rem;
 }
 
 .button-icon {
@@ -543,21 +552,22 @@ select {
 
   .gamebar {
     gap: 4px;
-    padding: 4px;
+    padding-inline: 4px;
   }
 
   .header-button {
-    min-height: 36px;
-    padding: 4px 7px;
-    font-size: .76rem;
+    min-width: 34px;
+    min-height: 34px;
+    padding-inline: 5px;
+    font-size: .74rem;
   }
 
   .game-heading strong {
-    font-size: .78rem;
+    font-size: .76rem;
   }
 
   .game-heading span {
-    font-size: .62rem;
+    font-size: .59rem;
   }
 
   .solitaire-board {
@@ -599,24 +609,25 @@ select {
   }
 }
 
-@media (max-width: 520px) {
+/* Kisebb kijelzőn is egy sor: a feliratok helyett ikonok. */
+@media (max-width: 600px) {
   .button-label {
     display: none;
   }
 
   .header-button {
-    width: 38px;
-    min-width: 38px;
-    padding: 4px;
+    width: 35px;
+    min-width: 35px;
+    padding: 3px;
     text-align: center;
   }
 
   .button-icon {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
 
   .game-heading {
-    text-align: left;
+    text-align: center;
   }
 
   .game-heading strong {
@@ -624,7 +635,7 @@ select {
   }
 
   .game-heading span {
-    font-size: .58rem;
+    font-size: .55rem;
   }
 }
 
@@ -656,7 +667,9 @@ select {
 
 @media (orientation: landscape) and (max-height: 560px) {
   .gamebar {
-    padding: 3px 6px;
+    flex-basis: 42px;
+    height: 42px;
+    padding-block: 3px;
   }
 
   .header-button {
