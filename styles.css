@@ -6,9 +6,7 @@
   --text: #f7f4e9;
   --muted: #bfd0c4;
   --gold: #ffd36e;
-  --felt: #176044;
-  --felt-dark: #103d2c;
-  --red-card: #d20b24;
+  --red-card: #d10d27;
   --black-card: #101820;
 }
 
@@ -110,10 +108,10 @@ h1 span {
 
 select,
 .button {
-  min-height: 44px;
+  min-height: 42px;
   border: 1px solid #66836f;
   border-radius: 11px;
-  padding: 9px 14px;
+  padding: 8px 12px;
   background: var(--panel-light);
 }
 
@@ -121,9 +119,14 @@ select {
   color: var(--text);
 }
 
-.button:hover,
+.button:hover:not(:disabled),
 .game-choice:hover {
   filter: brightness(1.12);
+}
+
+.button:disabled {
+  opacity: .48;
+  cursor: default;
 }
 
 .secondary {
@@ -141,7 +144,7 @@ select {
 }
 
 .game-choice {
-  min-height: 170px;
+  min-height: 165px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -200,7 +203,7 @@ select {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  min-height: 420px;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -210,51 +213,66 @@ select {
 .gamebar {
   z-index: 5;
   flex: 0 0 auto;
-  min-height: 54px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
   padding: 6px 10px;
   background: #10271fee;
   border-bottom: 1px solid #ffffff2c;
 }
 
-.back-button,
-.small-button {
+.top-row,
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-row {
+  min-height: 40px;
+}
+
+.action-row {
   min-height: 38px;
-  padding: 6px 10px;
+  justify-content: center;
+  padding-top: 5px;
+}
+
+.back-button,
+.small-button,
+.action-button {
+  min-height: 36px;
+  padding: 5px 10px;
   white-space: nowrap;
 }
 
 .game-heading {
   min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .game-heading strong {
-  font-size: .98rem;
+  font-size: .95rem;
 }
 
 .game-heading span {
   color: var(--gold);
-  font-size: .78rem;
-}
-
-.game-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
+  font-size: .75rem;
 }
 
 .game-message {
   flex: 0 0 auto;
-  min-height: 25px;
-  padding: 3px 12px;
+  min-height: 0;
+  padding: 0 12px;
   color: #fff2c8;
+  text-align: center;
   font-size: .86rem;
+}
+
+.game-message:not(:empty) {
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 
 .game-area {
@@ -264,18 +282,11 @@ select {
   flex-direction: column;
 }
 
-.game-help {
-  flex: 0 0 auto;
-  padding: 0 12px 6px;
-  color: #f1f7e9;
-  font-size: .8rem;
-}
-
 .board-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 8px 12px 20px;
+  padding: 10px 12px 22px;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
@@ -315,17 +326,17 @@ select {
   display: none;
 }
 
-/* Solitaire tábla: nagy lapok, saját vízszintes és függőleges görgetés */
+/* Solitaire: nagy kártyák és görgethető, magas oszlopok */
 .solitaire-scroll {
   display: block;
 }
 
 .solitaire-board {
-  --card-w: clamp(92px, 10vw, 132px);
-  --card-h: clamp(132px, 14.3vw, 190px);
+  --card-w: clamp(90px, 10vw, 132px);
+  --card-h: clamp(130px, 14.3vw, 190px);
   --gap: clamp(8px, 1.2vw, 16px);
-  --step-up: 34px;
-  --step-down: 21px;
+  --step-up: 38px;
+  --step-down: 24px;
 
   display: grid;
   grid-template-columns: repeat(7, var(--card-w));
@@ -350,7 +361,7 @@ select {
 .pile.waste,
 .pile.foundation {
   height: var(--card-h);
-  border: 1px solid #e8f4e077;
+  border: 1px solid #e8f4e088;
   background: #073b2870;
 }
 
@@ -358,12 +369,11 @@ select {
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 2.1rem;
+  font-size: 2.2rem;
   cursor: pointer;
 }
 
 .pile.tableau {
-  min-height: 390px;
   border: 1px solid #e8f4e044;
   background: #073b2820;
 }
@@ -377,8 +387,8 @@ select {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: var(--card-w, 92px);
-  height: var(--card-h, 132px);
+  width: var(--card-w, 90px);
+  height: var(--card-h, 130px);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -386,7 +396,7 @@ select {
   border: 2px solid #fff;
   border-radius: 10px;
   background: linear-gradient(145deg, #fff, #f4f1e7);
-  box-shadow: 0 3px 7px #05160f88;
+  box-shadow: 0 3px 7px #05160f99;
   font-weight: 900;
 }
 
@@ -399,10 +409,15 @@ select {
 }
 
 .card.back {
-  border: 4px solid #f5f6ff;
-  color: white;
-  background:
-    repeating-linear-gradient(45deg, #124889, #124889 8px, #2874c3 8px, #2874c3 16px);
+  border: 4px solid #fff;
+  color: #fff;
+  background: repeating-linear-gradient(
+    45deg,
+    #124889,
+    #124889 8px,
+    #2874c3 8px,
+    #2874c3 16px
+  );
 }
 
 .card.selected {
@@ -416,7 +431,7 @@ select {
   position: absolute;
   top: 6px;
   left: 7px;
-  font-size: 20px;
+  font-size: 21px;
   line-height: 1;
   text-align: center;
   font-weight: 950;
@@ -431,14 +446,14 @@ select {
 }
 
 .card .big-suit {
-  font-size: clamp(42px, 5vw, 68px);
+  font-size: clamp(48px, 5vw, 72px);
   line-height: 1;
-  font-weight: 900;
+  font-weight: 950;
 }
 
 .card .face-mark {
   color: #d09b10;
-  font-size: clamp(34px, 4vw, 54px);
+  font-size: clamp(38px, 4vw, 58px);
   font-weight: 950;
   text-shadow: 1px 1px #162f59, -1px -1px #162f59;
 }
@@ -463,17 +478,21 @@ select {
   }
 
   .game-choice {
-    min-height: 130px;
+    min-height: 125px;
   }
 
   .gamebar {
-    gap: 6px;
     padding: 5px 6px;
   }
 
+  .top-row {
+    gap: 5px;
+  }
+
   .back-button,
-  .small-button {
-    min-height: 36px;
+  .small-button,
+  .action-button {
+    min-height: 35px;
     padding: 5px 7px;
     font-size: .77rem;
   }
@@ -486,26 +505,18 @@ select {
     font-size: .68rem;
   }
 
-  .game-message {
-    font-size: .78rem;
-  }
-
-  .game-help {
-    font-size: .72rem;
-  }
-
   .solitaire-board {
-    --card-w: 74px;
-    --card-h: 106px;
+    --card-w: 76px;
+    --card-h: 108px;
     --gap: 7px;
-    --step-up: 29px;
-    --step-down: 19px;
+    --step-up: 31px;
+    --step-down: 20px;
   }
 
   .card .corner {
     top: 4px;
     left: 4px;
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .card .corner.bottom {
@@ -516,39 +527,51 @@ select {
   }
 
   .card .big-suit {
-    font-size: 40px;
+    font-size: 43px;
   }
 
   .card .face-mark {
-    font-size: 32px;
+    font-size: 34px;
   }
 }
 
 @media (max-width: 430px) {
   .game-heading {
-    display: none;
+    text-align: left;
+  }
+
+  .game-heading strong {
+    font-size: .72rem;
+  }
+
+  .game-heading span {
+    font-size: .62rem;
   }
 
   .solitaire-board {
     --card-w: 68px;
     --card-h: 98px;
     --gap: 6px;
-    --step-up: 27px;
+    --step-up: 28px;
     --step-down: 18px;
+  }
+
+  .action-row {
+    justify-content: space-around;
   }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
   .gamebar {
-    min-height: 45px;
+    padding: 3px 8px;
   }
 
-  .game-message {
-    min-height: 20px;
-    padding-block: 1px;
+  .top-row {
+    min-height: 34px;
   }
 
-  .game-help {
-    padding-bottom: 2px;
+  .action-row {
+    min-height: 32px;
+    padding-top: 2px;
   }
 }
