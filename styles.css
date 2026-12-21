@@ -20,11 +20,16 @@
 
 html,
 body {
-  margin: 0;
+  width: 100%;
   min-height: 100%;
+  margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  overflow: hidden;
 }
 
 button,
@@ -40,12 +45,12 @@ button {
 
 .home-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-content: center;
   padding: 24px;
-  background:
-    radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%),
-    var(--bg);
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%), var(--bg);
 }
 
 .home-header,
@@ -200,29 +205,28 @@ select {
   font-size: .82rem;
 }
 
-/* Egysoros játékfejléc */
+/* A fejléc egy soros; a játéktábla külön görgethető. */
 .game-screen {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  min-height: 300px;
+  min-height: 250px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
+  background: radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
 }
 
 .gamebar {
   z-index: 5;
-  flex: 0 0 48px;
-  height: 48px;
+  flex: 0 0 44px;
+  height: 44px;
   min-width: 0;
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
-  gap: 6px;
-  padding: 4px 7px;
+  gap: 5px;
+  padding: 3px 5px;
   overflow: hidden;
   background: #10271fee;
   border-bottom: 1px solid #ffffff2c;
@@ -230,19 +234,19 @@ select {
 
 .header-button {
   flex: 0 0 auto;
-  min-width: 38px;
-  min-height: 36px;
-  padding: 4px 8px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 3px 7px;
   white-space: nowrap;
 }
 
 .game-heading {
-  flex: 1 1 100px;
+  flex: 1 1 80px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.12;
+  line-height: 1.1;
   overflow: hidden;
   text-align: center;
 }
@@ -257,12 +261,12 @@ select {
 }
 
 .game-heading strong {
-  font-size: .9rem;
+  font-size: .84rem;
 }
 
 .game-heading span {
   color: var(--gold);
-  font-size: .68rem;
+  font-size: .62rem;
 }
 
 .button-icon {
@@ -270,19 +274,22 @@ select {
 }
 
 .game-message {
+  z-index: 2;
   flex: 0 0 auto;
   min-height: 0;
   padding: 0;
   color: #fff2c8;
+  background: #10271f99;
   text-align: center;
-  font-size: .85rem;
+  font-size: .82rem;
 }
 
 .game-message:not(:empty) {
-  padding: 3px 8px;
+  padding: 2px 6px;
 }
 
 .game-area {
+  min-width: 0;
   min-height: 0;
   flex: 1;
   display: flex;
@@ -291,11 +298,13 @@ select {
 
 .board-scroll {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: 8px 12px 20px;
+  padding: 6px 8px 14px;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
 }
 
 /* Mahjong */
@@ -305,9 +314,7 @@ select {
   border: 2px solid #78987a;
   border-radius: 16px;
   background: #15533a;
-  box-shadow:
-    inset 0 0 32px #092d20aa,
-    0 8px 24px #06180f55;
+  box-shadow: inset 0 0 32px #092d20aa, 0 8px 24px #06180f55;
 }
 
 .tile {
@@ -335,42 +342,43 @@ select {
   display: none;
 }
 
-/* Solitaire */
+/* Solitaire: hét oszlop együtt fér el a kijelző szélességében. */
 .solitaire-scroll {
-  display: block;
+  width: 100%;
+  overflow: auto;
 }
 
 .solitaire-board {
-  --card-w: clamp(96px, 10vw, 138px);
-  --card-h: clamp(142px, 14.3vw, 194px);
-  --gap: clamp(8px, 1.2vw, 16px);
-  --step-up: 40px;
-  --step-down: 25px;
+  --card-w: 72px;
+  --card-h: 104px;
+  --gap: 5px;
+  --step-up: 25px;
+  --step-down: 16px;
 
   display: grid;
-  grid-template-columns: repeat(7, var(--card-w));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: var(--card-h) auto;
   gap: var(--gap);
-  width: max-content;
-  min-width: max-content;
+  width: 100%;
+  min-width: 0;
   min-height: 100%;
   margin: 0 auto;
-  padding: 8px;
-  border-radius: 16px;
+  padding: 5px;
+  border-radius: 12px;
   background: #073b282a;
 }
 
 .pile {
   position: relative;
   min-width: 0;
-  border-radius: 9px;
+  border-radius: 8px;
 }
 
 .pile.stock,
 .pile.waste,
 .pile.foundation {
   height: var(--card-h);
-  border: 2px solid #e8f4e099;
+  border: 1px solid #e8f4e099;
   background: #073b2870;
 }
 
@@ -378,11 +386,10 @@ select {
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 2.4rem;
+  font-size: clamp(1.3rem, 6vw, 2.4rem);
   cursor: pointer;
 }
 
-/* Oszloponként külön rétegezés. */
 .pile.tableau {
   position: relative;
   isolation: isolate;
@@ -391,27 +398,26 @@ select {
 }
 
 .pile.empty-target {
-  outline: 3px dashed var(--gold);
-  outline-offset: -3px;
+  outline: 2px dashed var(--gold);
+  outline-offset: -2px;
 }
 
-/* Tömör, átlátszatlan kártyák. */
 .card {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: var(--card-w, 96px);
-  height: var(--card-h, 142px);
+  top: 2px;
+  left: 1px;
+  width: calc(100% - 2px);
+  height: var(--card-h);
   display: grid;
   place-items: center;
   overflow: hidden;
   isolation: isolate;
   padding: 0;
-  border: 4px solid #f9f9f5;
-  border-radius: 11px;
+  border: 3px solid #f9f9f5;
+  border-radius: 8px;
   opacity: 1 !important;
   background: #fff !important;
-  box-shadow: 0 3px 8px #05160fbb;
+  box-shadow: 0 2px 5px #05160fbb;
   font-weight: 950;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -429,19 +435,17 @@ select {
   background: #fff !important;
 }
 
-/* Biztosan tömör kártyafelület a tartalom mögött. */
 .card.red::before,
 .card.black::before {
   content: "";
   position: absolute;
   z-index: 0;
   inset: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: #fff;
   pointer-events: none;
 }
 
-/* Alsó színjelzés; nincs PIROS/FEKETE felirat. */
 .card.red::after,
 .card.black::after {
   content: "";
@@ -450,7 +454,7 @@ select {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 8px;
+  height: 5px;
   pointer-events: none;
 }
 
@@ -463,32 +467,30 @@ select {
 }
 
 .card.back {
-  opacity: 1 !important;
-  border: 4px solid #fff;
+  border: 3px solid #fff;
   color: #fff;
   background: repeating-linear-gradient(
     45deg,
     #124889,
-    #124889 8px,
-    #2874c3 8px,
-    #2874c3 16px
+    #124889 7px,
+    #2874c3 7px,
+    #2874c3 14px
   ) !important;
 }
 
 .card.selected {
-  outline: 6px solid var(--gold);
+  outline: 4px solid var(--gold);
   outline-offset: 1px;
   z-index: 100 !important;
-  filter: brightness(1.06);
 }
 
 .card .corner {
   position: absolute;
   z-index: 2;
-  top: 7px;
-  left: 8px;
-  font-size: clamp(22px, 2.1vw, 29px);
-  line-height: .98;
+  top: 4px;
+  left: 4px;
+  font-size: clamp(12px, 3vw, 22px);
+  line-height: .95;
   text-align: center;
   font-weight: 1000;
 }
@@ -496,41 +498,39 @@ select {
 .card .corner.bottom {
   top: auto;
   left: auto;
-  right: 8px;
-  bottom: 12px;
+  right: 4px;
+  bottom: 7px;
   transform: rotate(180deg);
 }
 
 .card .card-center {
   position: absolute;
   z-index: 2;
-  inset: 25% 5% 24%;
+  inset: 25% 4% 23%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
   line-height: 1;
 }
 
 .card .big-suit {
-  font-size: clamp(58px, 6vw, 84px);
+  font-size: clamp(25px, 7vw, 64px);
   line-height: 1;
   font-weight: 1000;
 }
 
 .card .face-rank {
-  font-size: clamp(45px, 5vw, 70px);
+  font-size: clamp(22px, 6vw, 48px);
   line-height: .95;
   font-weight: 1000;
 }
 
 .card .face-suit {
-  font-size: clamp(38px, 4vw, 56px);
+  font-size: clamp(18px, 5vw, 40px);
   line-height: 1;
 }
 
-/* Régebbi kód esetén se jelenjen meg a színfelirat. */
 .card .color-word {
   display: none !important;
 }
@@ -539,79 +539,7 @@ select {
   position: relative;
   z-index: 2;
   color: #fff;
-  font-size: 2.2rem;
-}
-
-@media (max-width: 700px) {
-  .home-screen {
-    display: block;
-    padding: 18px 12px;
-  }
-
-  .home-header {
-    margin-top: 12px;
-  }
-
-  .game-choices {
-    grid-template-columns: 1fr;
-  }
-
-  .game-choice {
-    min-height: 125px;
-  }
-
-  .gamebar {
-    gap: 4px;
-    padding-inline: 4px;
-  }
-
-  .header-button {
-    min-width: 34px;
-    min-height: 34px;
-    padding-inline: 5px;
-    font-size: .74rem;
-  }
-
-  .game-heading strong {
-    font-size: .76rem;
-  }
-
-  .game-heading span {
-    font-size: .59rem;
-  }
-
-  .solitaire-board {
-    --card-w: 82px;
-    --card-h: 116px;
-    --gap: 7px;
-    --step-up: 33px;
-    --step-down: 21px;
-  }
-
-  .card .corner {
-    top: 4px;
-    left: 4px;
-    font-size: 19px;
-  }
-
-  .card .corner.bottom {
-    top: auto;
-    left: auto;
-    right: 4px;
-    bottom: 11px;
-  }
-
-  .card .big-suit {
-    font-size: 48px;
-  }
-
-  .card .face-rank {
-    font-size: 39px;
-  }
-
-  .card .face-suit {
-    font-size: 34px;
-  }
+  font-size: clamp(1rem, 5vw, 2rem);
 }
 
 @media (max-width: 600px) {
@@ -620,63 +548,56 @@ select {
   }
 
   .header-button {
-    width: 35px;
-    min-width: 35px;
-    padding: 3px;
+    width: 32px;
+    min-width: 32px;
+    padding: 2px;
     text-align: center;
   }
 
   .button-icon {
-    font-size: 1.05rem;
-  }
-
-  .game-heading {
-    text-align: center;
+    font-size: 1rem;
   }
 
   .game-heading strong {
-    font-size: .72rem;
+    font-size: .7rem;
   }
 
   .game-heading span {
-    font-size: .55rem;
+    font-size: .53rem;
   }
-}
 
-@media (max-width: 430px) {
   .solitaire-board {
-    --card-w: 74px;
-    --card-h: 106px;
-    --gap: 6px;
-    --step-up: 30px;
-    --step-down: 19px;
-  }
-
-  .card .corner {
-    font-size: 17px;
-  }
-
-  .card .big-suit {
-    font-size: 43px;
-  }
-
-  .card .face-rank {
-    font-size: 35px;
-  }
-
-  .card .face-suit {
-    font-size: 30px;
+    --gap: 3px;
+    --step-up: 21px;
+    --step-down: 14px;
+    padding: 3px;
   }
 }
 
+/* Fekvő telefonon kisebb felső sáv, több hely a teljes táblának. */
 @media (orientation: landscape) and (max-height: 560px) {
   .gamebar {
-    flex-basis: 42px;
-    height: 42px;
-    padding-block: 3px;
+    flex-basis: 38px;
+    height: 38px;
+    gap: 4px;
+    padding-block: 2px;
   }
 
   .header-button {
-    min-height: 32px;
+    min-height: 30px;
+  }
+
+  .game-message:not(:empty) {
+    padding-block: 1px;
+  }
+
+  .board-scroll {
+    padding-top: 3px;
+    padding-bottom: 8px;
+  }
+
+  .solitaire-board {
+    --step-up: 18px;
+    --step-down: 12px;
   }
 }
