@@ -5,8 +5,11 @@
   --panel-light: #294b3c;
   --text: #f7f4e9;
   --muted: #bfd0c4;
-  --gold: #f3ca70;
-  --red: #c52b3b;
+  --gold: #ffd36e;
+  --felt: #176044;
+  --felt-dark: #103d2c;
+  --red-card: #d20b24;
+  --black-card: #101820;
 }
 
 * {
@@ -26,10 +29,6 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-body {
-  min-height: 100vh;
-}
-
 button,
 select {
   font: inherit;
@@ -41,31 +40,30 @@ button {
   touch-action: manipulation;
 }
 
-.app,
-.screen {
+.home-screen {
   min-height: 100vh;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%), var(--bg);
 }
 
-.home-screen {
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background:
-    radial-gradient(ellipse at 50% 0%, #28523d 0%, transparent 58%),
-    var(--bg);
+.home-header,
+.home-card {
+  width: min(760px, 100%);
+  margin-inline: auto;
 }
 
 .home-header {
-  width: min(760px, 100%);
-  margin: 0 auto 20px;
+  margin-bottom: 20px;
 }
 
 .eyebrow {
+  margin: 0 0 8px;
   color: var(--gold);
   font-size: .75rem;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: .16em;
-  margin: 0 0 8px;
 }
 
 h1 {
@@ -79,29 +77,28 @@ h1 span {
   font-weight: 400;
 }
 
-.subtitle {
+.subtitle,
+.home-footer {
   color: var(--muted);
-  margin: 10px 0 0;
 }
 
 .home-card {
-  width: min(760px, 100%);
   padding: clamp(18px, 4vw, 32px);
   border: 1px solid #42634f;
   border-radius: 22px;
-  background: rgba(28, 56, 45, .96);
+  background: rgba(28, 56, 45, .97);
   box-shadow: 0 22px 60px #07181077;
 }
 
 .home-card label,
 .section-label {
   display: block;
-  margin-bottom: 8px;
+  margin: 0 0 8px;
   font-weight: 750;
 }
 
 .section-label {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 
 .profile-controls {
@@ -114,7 +111,7 @@ h1 span {
 select,
 .button {
   min-height: 44px;
-  border: 1px solid #577462;
+  border: 1px solid #66836f;
   border-radius: 11px;
   padding: 9px 14px;
   background: var(--panel-light);
@@ -126,14 +123,14 @@ select {
 
 .button:hover,
 .game-choice:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.12);
 }
 
-.button-secondary {
+.secondary {
   background: #315b46;
 }
 
-.button-quiet {
+.quiet {
   background: transparent;
 }
 
@@ -144,7 +141,7 @@ select {
 }
 
 .game-choice {
-  min-height: 180px;
+  min-height: 170px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -159,7 +156,6 @@ select {
 .game-choice.selected {
   border: 2px solid var(--gold);
   background: #2b503d;
-  box-shadow: 0 0 0 2px #f3ca7022;
 }
 
 .choice-icon {
@@ -180,10 +176,10 @@ select {
 .choice-level {
   margin-top: auto;
   color: var(--gold);
-  font-weight: 700;
+  font-weight: 750;
 }
 
-.button-start {
+.start-button {
   width: 100%;
   margin-top: 20px;
   border: 0;
@@ -194,67 +190,71 @@ select {
 }
 
 .home-footer {
-  color: var(--muted);
-  font-size: .82rem;
-  margin-top: 16px;
+  margin: 16px 0 0;
   text-align: center;
+  font-size: .82rem;
 }
 
-/* Játéknézet: a tábla kapja a képernyő nagy részét. */
+/* Játékképernyő */
 .game-screen {
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   min-height: 420px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at center, #24734f 0%, #15533a 72%, #103d2c 100%);
+  background: radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
 }
 
 .gamebar {
   z-index: 5;
   flex: 0 0 auto;
-  min-height: 58px;
+  min-height: 54px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 7px 14px;
+  gap: 10px;
+  padding: 6px 10px;
   background: #10271fee;
-  border-bottom: 1px solid #ffffff22;
+  border-bottom: 1px solid #ffffff2c;
 }
 
-.button-back,
-.button-small {
-  min-height: 40px;
-  padding: 7px 12px;
+.back-button,
+.small-button {
+  min-height: 38px;
+  padding: 6px 10px;
   white-space: nowrap;
 }
 
-.game-title {
-  font-weight: 850;
-  font-size: 1.05rem;
-  white-space: nowrap;
+.game-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
 }
 
-.game-level {
+.game-heading strong {
+  font-size: .98rem;
+}
+
+.game-heading span {
   color: var(--gold);
-  font-size: .9rem;
-  white-space: nowrap;
+  font-size: .78rem;
 }
 
 .game-actions {
   display: flex;
-  gap: 7px;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
 }
 
 .game-message {
   flex: 0 0 auto;
-  min-height: 28px;
-  padding: 4px 14px;
-  color: #fff1c3;
-  font-size: .9rem;
+  min-height: 25px;
+  padding: 3px 12px;
+  color: #fff2c8;
+  font-size: .86rem;
 }
 
 .game-area {
@@ -266,18 +266,18 @@ select {
 
 .game-help {
   flex: 0 0 auto;
-  padding: 0 14px 8px;
-  color: #eef5e9;
-  font-size: .85rem;
+  padding: 0 12px 6px;
+  color: #f1f7e9;
+  font-size: .8rem;
 }
 
-.mahjong-scroll,
-.solitaire-scroll {
+.board-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 8px 12px 18px;
+  padding: 8px 12px 20px;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 /* Mahjong */
@@ -296,9 +296,9 @@ select {
   place-items: center;
   border: 0;
   border-radius: 9px;
-  background: linear-gradient(145deg, #fff7dc, #e9d9aa);
-  color: #234333;
-  font-weight: 850;
+  background: linear-gradient(145deg, #fff9e7, #e5d4a4);
+  color: #163f2c;
+  font-weight: 900;
   box-shadow: 0 4px 0 #b7a877, 0 6px 8px #07150f88;
 }
 
@@ -308,35 +308,36 @@ select {
 }
 
 .tile.blocked {
-  filter: brightness(.64);
+  filter: brightness(.62);
 }
 
 .tile.removed {
   display: none;
 }
 
-/* Solitaire */
+/* Solitaire tábla: nagy lapok, saját vízszintes és függőleges görgetés */
 .solitaire-scroll {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  display: block;
 }
 
 .solitaire-board {
-  --card-width: clamp(96px, 8.8vw, 124px);
-  --card-height: clamp(138px, 12vw, 174px);
-  --column-gap: clamp(10px, 1.2vw, 16px);
+  --card-w: clamp(92px, 10vw, 132px);
+  --card-h: clamp(132px, 14.3vw, 190px);
+  --gap: clamp(8px, 1.2vw, 16px);
+  --step-up: 34px;
+  --step-down: 21px;
 
   display: grid;
-  grid-template-columns: repeat(7, var(--card-width));
-  grid-template-rows: var(--card-height) minmax(400px, 1fr);
-  gap: var(--column-gap);
+  grid-template-columns: repeat(7, var(--card-w));
+  grid-template-rows: var(--card-h) auto;
+  gap: var(--gap);
   width: max-content;
   min-width: max-content;
   min-height: 100%;
+  margin: 0 auto;
   padding: 8px;
   border-radius: 16px;
-  background: rgba(7, 56, 36, .18);
+  background: #073b282a;
 }
 
 .pile {
@@ -348,27 +349,27 @@ select {
 .pile.stock,
 .pile.waste,
 .pile.foundation {
-  height: var(--card-height);
-  border: 1px solid #d7e9d277;
+  height: var(--card-h);
+  border: 1px solid #e8f4e077;
   background: #073b2870;
 }
 
 .pile.foundation {
   display: grid;
   place-items: center;
-  color: #ecf3e4cc;
-  font-size: 2rem;
+  color: #fff;
+  font-size: 2.1rem;
   cursor: pointer;
 }
 
 .pile.tableau {
-  min-height: 400px;
-  border: 1px solid #d7e9d233;
-  background: #073b282c;
+  min-height: 390px;
+  border: 1px solid #e8f4e044;
+  background: #073b2820;
 }
 
 .pile.empty-target {
-  outline: 2px dashed var(--gold);
+  outline: 3px dashed var(--gold);
   outline-offset: -3px;
 }
 
@@ -376,78 +377,75 @@ select {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: var(--card-width, 78px);
-  height: var(--card-height, 112px);
+  width: var(--card-w, 92px);
+  height: var(--card-h, 132px);
   display: grid;
   place-items: center;
   overflow: hidden;
   padding: 0;
   border: 2px solid #fff;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #fffefb, #eeeade);
-  color: #101913;
-  box-shadow: 0 2px 6px #07150f80;
-  font-weight: 800;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fff, #f4f1e7);
+  box-shadow: 0 3px 7px #05160f88;
+  font-weight: 900;
 }
 
 .card.red {
-  color: #c21f34;
+  color: var(--red-card);
 }
 
 .card.black {
-  color: #111d17;
+  color: var(--black-card);
 }
 
 .card.back {
-  border: 3px solid #fff;
+  border: 4px solid #f5f6ff;
   color: white;
   background:
-    repeating-linear-gradient(
-      45deg,
-      #174c91,
-      #174c91 8px,
-      #3577c2 8px,
-      #3577c2 16px
-    );
+    repeating-linear-gradient(45deg, #124889, #124889 8px, #2874c3 8px, #2874c3 16px);
 }
 
 .card.selected {
-  outline: 4px solid var(--gold);
+  outline: 5px solid var(--gold);
   outline-offset: 1px;
-  z-index: 30 !important;
+  z-index: 100 !important;
+  filter: brightness(1.06);
 }
 
 .card .corner {
   position: absolute;
-  top: 5px;
-  left: 6px;
-  font-size: 17px;
-  line-height: 1.02;
+  top: 6px;
+  left: 7px;
+  font-size: 20px;
+  line-height: 1;
   text-align: center;
+  font-weight: 950;
 }
 
 .card .corner.bottom {
   top: auto;
   left: auto;
-  right: 6px;
-  bottom: 5px;
+  right: 7px;
+  bottom: 6px;
   transform: rotate(180deg);
 }
 
 .card .big-suit {
-  font-size: 42px;
+  font-size: clamp(42px, 5vw, 68px);
   line-height: 1;
+  font-weight: 900;
 }
 
 .card .face-mark {
-  color: #d3a62e;
-  font-size: 33px;
-  text-shadow: 1px 1px #233f69, -1px -1px #233f69;
+  color: #d09b10;
+  font-size: clamp(34px, 4vw, 54px);
+  font-weight: 950;
+  text-shadow: 1px 1px #162f59, -1px -1px #162f59;
 }
 
 .stock-label {
-  font-size: 2rem;
   color: white;
+  font-size: 2rem;
 }
 
 @media (max-width: 700px) {
@@ -465,55 +463,49 @@ select {
   }
 
   .game-choice {
-    min-height: 132px;
+    min-height: 130px;
   }
 
   .gamebar {
-    gap: 7px;
-    padding: 6px 8px;
+    gap: 6px;
+    padding: 5px 6px;
   }
 
-  .button-back,
-  .button-small {
+  .back-button,
+  .small-button {
     min-height: 36px;
-    padding: 6px 9px;
+    padding: 5px 7px;
+    font-size: .77rem;
+  }
+
+  .game-heading strong {
     font-size: .82rem;
   }
 
-  .game-title {
-    font-size: .9rem;
-  }
-
-  .game-level {
-    display: none;
+  .game-heading span {
+    font-size: .68rem;
   }
 
   .game-message {
-    min-height: 25px;
-    font-size: .82rem;
-    padding: 3px 10px;
+    font-size: .78rem;
   }
 
   .game-help {
-    font-size: .78rem;
-    padding: 0 10px 5px;
+    font-size: .72rem;
   }
 
   .solitaire-board {
-    --card-width: 66px;
-    --card-height: 94px;
-    --column-gap: 7px;
-    grid-template-rows: var(--card-height) minmax(360px, 1fr);
-  }
-
-  .pile.tableau {
-    min-height: 360px;
+    --card-w: 74px;
+    --card-h: 106px;
+    --gap: 7px;
+    --step-up: 29px;
+    --step-down: 19px;
   }
 
   .card .corner {
     top: 4px;
     left: 4px;
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .card .corner.bottom {
@@ -524,35 +516,36 @@ select {
   }
 
   .card .big-suit {
-    font-size: 34px;
+    font-size: 40px;
   }
 
   .card .face-mark {
-    font-size: 27px;
+    font-size: 32px;
   }
 }
 
 @media (max-width: 430px) {
-  .game-title {
+  .game-heading {
     display: none;
   }
 
   .solitaire-board {
-    --card-width: 61px;
-    --card-height: 88px;
-    --column-gap: 6px;
+    --card-w: 68px;
+    --card-h: 98px;
+    --gap: 6px;
+    --step-up: 27px;
+    --step-down: 18px;
   }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
   .gamebar {
-    min-height: 48px;
+    min-height: 45px;
   }
 
   .game-message {
-    min-height: 21px;
-    padding-top: 1px;
-    padding-bottom: 1px;
+    min-height: 20px;
+    padding-block: 1px;
   }
 
   .game-help {
