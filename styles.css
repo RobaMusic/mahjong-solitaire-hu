@@ -43,6 +43,7 @@ button {
   touch-action: manipulation;
 }
 
+/* Főmenü */
 .home-screen {
   min-height: 100vh;
   min-height: 100dvh;
@@ -222,7 +223,7 @@ select {
   font-size: .82rem;
 }
 
-/* Egysoros fejléc */
+/* Egysoros fejléc és játéktér */
 .game-screen {
   width: 100%;
   height: 100vh;
@@ -387,7 +388,7 @@ select {
   background: transparent;
 }
 
-/* Mind a tálcán, mind a táblán egységes lapkaméret. */
+/* Mahjong lapkák: jól olvasható szám és típusfelirat */
 .mah-tile {
   width: 100%;
   min-width: 0;
@@ -397,7 +398,7 @@ select {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   padding: 2px;
   overflow: hidden;
   border: 1px solid #fff4d3;
@@ -414,14 +415,23 @@ select {
 .mah-tile .tile-symbol {
   font-size: clamp(17px, 5vw, 30px);
   line-height: 1;
+  font-weight: 950;
 }
 
+/* Típusjelölő nagyobb, sötét és világos háttérrel elválasztva. */
 .mah-tile .tile-label {
+  display: block;
   max-width: 100%;
+  padding: 2px 4px;
   overflow: hidden;
-  color: #294738;
-  font-size: clamp(7px, 2vw, 10px);
-  line-height: 1;
+  border: 1px solid #526c48;
+  border-radius: 4px;
+  color: #102b1e;
+  background: #fff9df;
+  font-size: clamp(9px, 2.6vw, 12px);
+  font-weight: 1000;
+  line-height: 1.05;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -433,6 +443,14 @@ select {
   aspect-ratio: auto;
   padding: 2px;
   cursor: pointer;
+}
+
+.mah-tile.board-tile .tile-symbol {
+  font-size: clamp(16px, 4.8vw, 25px);
+}
+
+.mah-tile.board-tile .tile-label {
+  font-size: clamp(9px, 2.5vw, 12px);
 }
 
 .mah-tile.board-tile:hover {
@@ -452,7 +470,7 @@ select {
   cursor: default;
 }
 
-/* Mahjong tábla */
+/* Görgethető tábla */
 .board-scroll {
   flex: 1;
   min-width: 0;
@@ -480,7 +498,9 @@ select {
   border-radius: 14px;
   background:
     radial-gradient(ellipse at center, #23714e, #15533a 75%, #10452f);
-  box-shadow: inset 0 0 26px #092d20aa, 0 6px 18px #06180f55;
+  box-shadow:
+    inset 0 0 26px #092d20aa,
+    0 6px 18px #06180f55;
 }
 
 /* Solitaire */
@@ -739,6 +759,15 @@ select {
     min-height: 45px;
   }
 
+  .mah-tray .mah-tile .tile-symbol {
+    font-size: 24px;
+  }
+
+  .mah-tray .mah-tile .tile-label {
+    font-size: 11px;
+    padding: 2px 5px;
+  }
+
   .mahjong-board {
     --tile-w: 39px;
     --tile-h: 51px;
@@ -746,12 +775,13 @@ select {
     --tile-gap-y: 4px;
   }
 
-  .mah-tile .tile-symbol {
-    font-size: 21px;
+  .mah-tile.board-tile .tile-symbol {
+    font-size: 20px;
   }
 
-  .mah-tile .tile-label {
-    font-size: 7px;
+  .mah-tile.board-tile .tile-label {
+    font-size: 9px;
+    padding: 1px 3px;
   }
 
   .solitaire-board {
@@ -770,8 +800,13 @@ select {
     --tile-gap-y: 3px;
   }
 
-  .mah-tile .tile-symbol {
-    font-size: 18px;
+  .mah-tile.board-tile .tile-symbol {
+    font-size: 17px;
+  }
+
+  .mah-tile.board-tile .tile-label {
+    font-size: 8px;
+    padding: 1px 2px;
   }
 
   .mah-tray {
@@ -780,6 +815,14 @@ select {
 
   .tray-slot {
     min-height: 40px;
+  }
+
+  .mah-tray .mah-tile .tile-symbol {
+    font-size: 22px;
+  }
+
+  .mah-tray .mah-tile .tile-label {
+    font-size: 10px;
   }
 
   .timer {
@@ -816,8 +859,16 @@ select {
     min-height: 38px;
   }
 
-  .mah-tile {
+  .mah-tray .mah-tile {
     aspect-ratio: 1.05;
+  }
+
+  .mah-tray .mah-tile .tile-symbol {
+    font-size: 20px;
+  }
+
+  .mah-tray .mah-tile .tile-label {
+    font-size: 10px;
   }
 
   .mahjong-board {
@@ -826,7 +877,11 @@ select {
     --tile-gap-y: 3px;
   }
 
-  .mah-tile .tile-symbol {
-    font-size: 17px;
+  .mah-tile.board-tile .tile-symbol {
+    font-size: 16px;
+  }
+
+  .mah-tile.board-tile .tile-label {
+    font-size: 8px;
   }
 }
