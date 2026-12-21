@@ -10,39 +10,30 @@
 </head>
 <body>
   <main class="app">
-    <section id="homeScreen" class="screen home-screen">
+    <section id="homeScreen" class="home-screen">
       <header class="home-header">
-        <div>
-          <p class="eyebrow">REKLÁMMENTES CSALÁDI JÁTÉKOK</p>
-          <h1>Mahjong <span>·</span> Solitaire</h1>
-          <p class="subtitle">Válassz játékost és kezdődhet a parti.</p>
-        </div>
+        <p class="eyebrow">REKLÁMMENTES CSALÁDI JÁTÉKOK</p>
+        <h1>Mahjong <span>·</span> Solitaire</h1>
+        <p class="subtitle">Válassz játékost és kezdődhet a parti.</p>
       </header>
 
-      <div class="home-card">
+      <section class="home-card">
         <label for="profileSelect">Játékos</label>
-
         <div class="profile-controls">
           <select id="profileSelect"></select>
-          <button id="addProfile" class="button button-secondary" type="button">
-            ＋ Új játékos
-          </button>
-          <button id="deleteProfile" class="button button-quiet" type="button">
-            Profil törlése
-          </button>
+          <button id="addProfile" class="button secondary" type="button">＋ Új játékos</button>
+          <button id="deleteProfile" class="button quiet" type="button">Profil törlése</button>
         </div>
 
-        <label class="section-label">Válassz játékot</label>
-
+        <p class="section-label">Válassz játékot</p>
         <div class="game-choices">
-          <button class="game-choice selected" type="button" data-game="mahjong">
+          <button class="game-choice selected" data-game="mahjong" type="button">
             <span class="choice-icon">🀄</span>
             <span class="choice-title">Egyszemélyes Mahjong</span>
             <span class="choice-desc">Párosítsd az egyforma, szabad lapkákat.</span>
             <span id="mahHomeLevel" class="choice-level"></span>
           </button>
-
-          <button class="game-choice" type="button" data-game="solitaire">
+          <button class="game-choice" data-game="solitaire" type="button">
             <span class="choice-icon">🂡</span>
             <span class="choice-title">Klondike Solitaire</span>
             <span class="choice-desc">Rendezd sorba a kártyákat és építs célkupacokat.</span>
@@ -50,53 +41,43 @@
           </button>
         </div>
 
-        <button id="startGame" class="button button-start" type="button">
-          Játék indítása
-        </button>
-
-        <div class="home-footer">
+        <button id="startGame" class="button start-button" type="button">Játék indítása</button>
+        <p class="home-footer">
           A profilok és a haladás ezen az eszközön, ebben a böngészőben tárolódnak.
-        </div>
-      </div>
+        </p>
+      </section>
     </section>
 
-    <section id="gameScreen" class="screen game-screen" hidden>
+    <section id="gameScreen" class="game-screen" hidden>
       <header class="gamebar">
-        <button id="backHome" class="button button-back" type="button">
-          ← Főmenü
-        </button>
-
-        <div id="gameTitle" class="game-title"></div>
-        <div id="gameLevel" class="game-level"></div>
-
+        <button id="backHome" class="button back-button" type="button">← Főmenü</button>
+        <div class="game-heading">
+          <strong id="gameTitle"></strong>
+          <span id="gameLevel"></span>
+        </div>
         <div class="game-actions">
-          <button id="newGame" class="button button-small" type="button">
-            Új parti
-          </button>
-          <button id="extraAction" class="button button-small" type="button" hidden>
-          </button>
+          <button id="undoButton" class="button small-button" type="button" hidden>↶ Visszavonás</button>
+          <button id="autoButton" class="button small-button" type="button" hidden>✨ Befejezés</button>
+          <button id="newGame" class="button small-button" type="button">Új parti</button>
+          <button id="extraAction" class="button small-button" type="button" hidden></button>
         </div>
       </header>
 
       <div id="gameMessage" class="game-message" aria-live="polite"></div>
 
-      <div id="mahjongGame" class="game-area" hidden>
-        <div class="game-help">
-          Párosíts két egyforma, szabad lapkát. Legalább az egyik oldaluk legyen nyitott.
-        </div>
-        <div class="mahjong-scroll">
+      <section id="mahjongGame" class="game-area" hidden>
+        <div class="game-help">Párosíts két egyforma, szabad lapkát. Legalább az egyik oldaluk legyen nyitott.</div>
+        <div class="board-scroll">
           <div id="mahjongBoard" class="mahjong-board"></div>
         </div>
-      </div>
+      </section>
 
-      <div id="solitaireGame" class="game-area" hidden>
-        <div class="game-help">
-          Koppints a lapra, majd a célhelyre. Dupla koppintással a játék megkeresi a szabályos helyét.
-        </div>
-        <div class="solitaire-scroll">
+      <section id="solitaireGame" class="game-area" hidden>
+        <div class="game-help">Válassz ki egy lapot, majd koppints a céloszlop legfelső lapjára vagy egy üres oszlopra. Dupla koppintással automatikus lépést kérhetsz.</div>
+        <div class="board-scroll solitaire-scroll">
           <div id="solitaireBoard" class="solitaire-board"></div>
         </div>
-      </div>
+      </section>
     </section>
   </main>
 </body>
