@@ -19,7 +19,6 @@
 
       <section class="home-card">
         <label for="profileSelect">Játékos</label>
-
         <div class="profile-controls">
           <select id="profileSelect"></select>
           <button id="addProfile" class="button secondary" type="button">＋ Új játékos</button>
@@ -27,7 +26,6 @@
         </div>
 
         <p class="section-label">Válassz játékot</p>
-
         <div class="game-choices">
           <button class="game-choice selected" data-game="mahjong" type="button">
             <span class="choice-icon">🀄</span>
@@ -35,7 +33,6 @@
             <span class="choice-desc">Párosítsd az egyforma, szabad lapkákat.</span>
             <span id="mahHomeLevel" class="choice-level"></span>
           </button>
-
           <button class="game-choice" data-game="solitaire" type="button">
             <span class="choice-icon">🂡</span>
             <span class="choice-title">Klondike Solitaire</span>
@@ -44,10 +41,7 @@
           </button>
         </div>
 
-        <button id="startGame" class="button start-button" type="button">
-          Játék indítása
-        </button>
-
+        <button id="startGame" class="button start-button" type="button">Játék indítása</button>
         <p class="home-footer">
           A profilok és a haladás ezen az eszközön, ebben a böngészőben tárolódnak.
         </p>
@@ -56,24 +50,33 @@
 
     <section id="gameScreen" class="game-screen" hidden>
       <header class="gamebar">
-        <div class="top-row">
-          <button id="backHome" class="button back-button" type="button">← Főmenü</button>
-          <div class="game-heading">
-            <strong id="gameTitle"></strong>
-            <span id="gameLevel"></span>
-          </div>
-          <button id="newGame" class="button small-button" type="button">Új parti</button>
+        <button id="backHome" class="button header-button back-button"
+                type="button" aria-label="Vissza a főmenübe" title="Főmenü">
+          <span class="button-icon">←</span><span class="button-label"> Főmenü</span>
+        </button>
+
+        <div class="game-heading">
+          <strong id="gameTitle"></strong>
+          <span id="gameLevel"></span>
         </div>
 
-        <div class="action-row">
-          <button id="undoButton" class="button action-button" type="button" hidden>
-            ↶ Visszavonás
-          </button>
-          <button id="autoButton" class="button action-button" type="button" hidden>
-            ✨ Befejezés
-          </button>
-          <button id="extraAction" class="button action-button" type="button" hidden></button>
-        </div>
+        <button id="undoButton" class="button header-button"
+                type="button" aria-label="Visszavonás" title="Visszavonás" hidden>
+          <span class="button-icon">↶</span><span class="button-label"> Visszavonás</span>
+        </button>
+
+        <button id="autoButton" class="button header-button"
+                type="button" aria-label="Automatikus befejezés" title="Befejezés" hidden>
+          <span class="button-icon">✨</span><span class="button-label"> Befejezés</span>
+        </button>
+
+        <button id="extraAction" class="button header-button"
+                type="button" hidden></button>
+
+        <button id="newGame" class="button header-button"
+                type="button" aria-label="Új parti" title="Új parti">
+          <span class="button-icon">＋</span><span class="button-label"> Új parti</span>
+        </button>
       </header>
 
       <div id="gameMessage" class="game-message" aria-live="polite"></div>
