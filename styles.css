@@ -6,8 +6,8 @@
   --text: #f7f4e9;
   --muted: #bfd0c4;
   --gold: #ffd36e;
-  --red-card: #d10d27;
-  --black-card: #101820;
+  --red-card: #d00019;
+  --black-card: #080d0a;
 }
 
 * {
@@ -261,6 +261,13 @@ select {
   font-size: .75rem;
 }
 
+.game-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
 .game-message {
   flex: 0 0 auto;
   min-height: 0;
@@ -326,17 +333,17 @@ select {
   display: none;
 }
 
-/* Solitaire: nagy kártyák és görgethető, magas oszlopok */
+/* Solitaire tábla */
 .solitaire-scroll {
   display: block;
 }
 
 .solitaire-board {
-  --card-w: clamp(90px, 10vw, 132px);
-  --card-h: clamp(130px, 14.3vw, 190px);
+  --card-w: clamp(96px, 10vw, 138px);
+  --card-h: clamp(142px, 14.3vw, 194px);
   --gap: clamp(8px, 1.2vw, 16px);
-  --step-up: 38px;
-  --step-down: 24px;
+  --step-up: 40px;
+  --step-down: 25px;
 
   display: grid;
   grid-template-columns: repeat(7, var(--card-w));
@@ -361,7 +368,7 @@ select {
 .pile.waste,
 .pile.foundation {
   height: var(--card-h);
-  border: 1px solid #e8f4e088;
+  border: 2px solid #e8f4e099;
   background: #073b2870;
 }
 
@@ -369,12 +376,12 @@ select {
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 2.2rem;
+  font-size: 2.4rem;
   cursor: pointer;
 }
 
 .pile.tableau {
-  border: 1px solid #e8f4e044;
+  border: 1px solid #e8f4e055;
   background: #073b2820;
 }
 
@@ -387,25 +394,48 @@ select {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: var(--card-w, 90px);
-  height: var(--card-h, 130px);
+  width: var(--card-w, 96px);
+  height: var(--card-h, 142px);
   display: grid;
   place-items: center;
   overflow: hidden;
   padding: 0;
-  border: 2px solid #fff;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #fff, #f4f1e7);
-  box-shadow: 0 3px 7px #05160f99;
-  font-weight: 900;
+  border: 4px solid #f9f9f5;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 8px #05160fbb;
+  font-weight: 950;
 }
 
+/* A piros/fekete megkülönböztetés szín és szöveg segítségével is történik. */
 .card.red {
   color: var(--red-card);
+  border-color: #d00019;
+  background: linear-gradient(145deg, #fff, #fff4f4);
 }
 
 .card.black {
   color: var(--black-card);
+  border-color: #080d0a;
+  background: linear-gradient(145deg, #fff, #f0f2f0);
+}
+
+.card.red::after,
+.card.black::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+}
+
+.card.red::after {
+  background: #d00019;
+}
+
+.card.black::after {
+  background: #080d0a;
 }
 
 .card.back {
@@ -421,7 +451,7 @@ select {
 }
 
 .card.selected {
-  outline: 5px solid var(--gold);
+  outline: 6px solid var(--gold);
   outline-offset: 1px;
   z-index: 100 !important;
   filter: brightness(1.06);
@@ -429,38 +459,81 @@ select {
 
 .card .corner {
   position: absolute;
-  top: 6px;
-  left: 7px;
-  font-size: 21px;
-  line-height: 1;
+  top: 7px;
+  left: 8px;
+  z-index: 2;
+  font-size: clamp(22px, 2.1vw, 29px);
+  line-height: .98;
   text-align: center;
-  font-weight: 950;
+  font-weight: 1000;
 }
 
 .card .corner.bottom {
   top: auto;
   left: auto;
-  right: 7px;
-  bottom: 6px;
+  right: 8px;
+  bottom: 12px;
   transform: rotate(180deg);
 }
 
-.card .big-suit {
-  font-size: clamp(48px, 5vw, 72px);
+.card .card-center {
+  position: absolute;
+  inset: 25% 5% 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
   line-height: 1;
-  font-weight: 950;
 }
 
-.card .face-mark {
-  color: #d09b10;
-  font-size: clamp(38px, 4vw, 58px);
-  font-weight: 950;
-  text-shadow: 1px 1px #162f59, -1px -1px #162f59;
+.card .big-suit {
+  font-size: clamp(58px, 6vw, 84px);
+  line-height: 1;
+  font-weight: 1000;
+}
+
+.card .face-rank {
+  font-size: clamp(45px, 5vw, 70px);
+  line-height: .95;
+  font-weight: 1000;
+}
+
+.card .face-suit {
+  font-size: clamp(38px, 4vw, 56px);
+  line-height: 1;
+}
+
+.card .color-word {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: white;
+  font-size: clamp(9px, 1vw, 12px);
+  line-height: 1.1;
+  letter-spacing: .06em;
+  font-weight: 1000;
+}
+
+.card.red .color-word {
+  background: #b80016;
+}
+
+.card.black .color-word {
+  background: #080d0a;
+}
+
+.card.back .color-word {
+  display: none;
 }
 
 .stock-label {
   color: white;
-  font-size: 2rem;
+  font-size: 2.2rem;
 }
 
 @media (max-width: 700px) {
@@ -506,32 +579,41 @@ select {
   }
 
   .solitaire-board {
-    --card-w: 76px;
-    --card-h: 108px;
+    --card-w: 82px;
+    --card-h: 116px;
     --gap: 7px;
-    --step-up: 31px;
-    --step-down: 20px;
+    --step-up: 33px;
+    --step-down: 21px;
   }
 
   .card .corner {
     top: 4px;
     left: 4px;
-    font-size: 17px;
+    font-size: 19px;
   }
 
   .card .corner.bottom {
     top: auto;
     left: auto;
     right: 4px;
-    bottom: 4px;
+    bottom: 11px;
   }
 
   .card .big-suit {
-    font-size: 43px;
+    font-size: 48px;
   }
 
-  .card .face-mark {
+  .card .face-rank {
+    font-size: 39px;
+  }
+
+  .card .face-suit {
     font-size: 34px;
+  }
+
+  .card .color-word {
+    bottom: 8px;
+    font-size: 9px;
   }
 }
 
@@ -549,11 +631,27 @@ select {
   }
 
   .solitaire-board {
-    --card-w: 68px;
-    --card-h: 98px;
+    --card-w: 74px;
+    --card-h: 106px;
     --gap: 6px;
-    --step-up: 28px;
-    --step-down: 18px;
+    --step-up: 30px;
+    --step-down: 19px;
+  }
+
+  .card .corner {
+    font-size: 17px;
+  }
+
+  .card .big-suit {
+    font-size: 43px;
+  }
+
+  .card .face-rank {
+    font-size: 35px;
+  }
+
+  .card .face-suit {
+    font-size: 30px;
   }
 
   .action-row {
