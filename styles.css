@@ -41,13 +41,34 @@ button {
   touch-action: manipulation;
 }
 
+.app {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/*
+  A főmenü saját görgethető felület.
+  Mobilon a tartalom nem középre szorul, ezért a teteje és az alja
+  is elérhető akkor is, ha magasabb a kijelzőnél.
+*/
 .home-screen {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  padding: 24px;
-  overflow: auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   background:
     radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%),
     var(--bg);
@@ -60,7 +81,8 @@ button {
 }
 
 .home-header {
-  margin-bottom: 20px;
+  margin-top: clamp(14px, 5vh, 44px);
+  margin-bottom: 18px;
 }
 
 .eyebrow {
@@ -89,6 +111,7 @@ h1 span {
 }
 
 .home-card {
+  margin-bottom: 12px;
   padding: clamp(18px, 4vw, 32px);
   border: 1px solid #42634f;
   border-radius: 22px;
@@ -302,7 +325,6 @@ select {
   font-weight: 850;
 }
 
-/* Az üzenetsáv mindig foglal helyet, így nem tolja el a táblát. */
 .game-message {
   flex: 0 0 22px;
   height: 22px;
@@ -324,7 +346,7 @@ select {
   flex-direction: column;
 }
 
-/* Mahjong állandó magasságú felső adatsor és tálca */
+/* Mahjong információs sor és állandó méretű tálca */
 .mahjong-area {
   overflow: hidden;
 }
@@ -383,7 +405,6 @@ select {
   background: transparent;
 }
 
-/* Lapkán csak az ábra, nincs semmilyen felirat. */
 .mah-tile {
   display: grid;
   place-items: center;
@@ -429,6 +450,10 @@ select {
   font-size: var(--symbol-size, 30px);
 }
 
+.mah-tile.board-tile:hover {
+  filter: brightness(1.06);
+}
+
 .mah-tile.blocked {
   filter: brightness(.58) saturate(.7);
 }
@@ -442,7 +467,7 @@ select {
   cursor: default;
 }
 
-/* A tábla méretét JavaScript számolja a tényleges játékterületből. */
+/* A tábla saját területe görgethető */
 .board-scroll {
   flex: 1;
   min-width: 0;
@@ -467,8 +492,11 @@ select {
   margin: 0 auto;
   border: 2px solid #78987a;
   border-radius: 14px;
-  background: radial-gradient(ellipse at center, #23714e, #15533a 75%, #10452f);
-  box-shadow: inset 0 0 26px #092d20aa, 0 6px 18px #06180f55;
+  background:
+    radial-gradient(ellipse at center, #23714e, #15533a 75%, #10452f);
+  box-shadow:
+    inset 0 0 26px #092d20aa,
+    0 6px 18px #06180f55;
 }
 
 /* Solitaire */
@@ -668,12 +696,13 @@ select {
 
 @media (max-width: 600px) {
   .home-screen {
-    display: block;
-    padding: 18px 12px;
+    padding-top: max(14px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 
   .home-header {
-    margin-top: 12px;
+    margin-top: 10px;
+    margin-bottom: 14px;
   }
 
   .game-choices {
