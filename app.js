@@ -1,8 +1,9 @@
 "use strict";
 
 (() => {
-  const STORAGE_KEY = "csaladiJatekok_v9";
+  const STORAGE_KEY = "csaladiJatekok_v10";
   const OLD_KEYS = [
+    "csaladiJatekok_v9",
     "csaladiJatekok_v8",
     "csaladiJatekok_v7",
     "csaladiJatekok_v6",
@@ -44,18 +45,14 @@
         return defaultData();
       }
 
-      saved.users = saved.users.map((user, index) => {
-        const size = [36, 72, 108, 144].includes(Number(user.mahSize))
+      saved.users = saved.users.map((user, index) => ({
+        name: String(user.name || `Játékos ${index + 1}`).slice(0, 24),
+        mahLevel: Math.max(1, Number(user.mahLevel) || 1),
+        solLevel: Math.max(1, Number(user.solLevel) || 1),
+        mahSize: [36, 72, 108, 144].includes(Number(user.mahSize))
           ? Number(user.mahSize)
-          : 36;
-
-        return {
-          name: String(user.name || `Játékos ${index + 1}`).slice(0, 24),
-          mahLevel: Math.max(1, Number(user.mahLevel) || 1),
-          solLevel: Math.max(1, Number(user.solLevel) || 1),
-          mahSize: size
-        };
-      });
+          : 36
+      }));
 
       saved.active = Math.max(
         0,
@@ -154,15 +151,13 @@
 
   function chooseGame(game) {
     chosenGame = game;
-
     document.querySelectorAll(".game-choice").forEach(button => {
       button.classList.toggle("selected", button.dataset.game === game);
     });
   }
 
   function updateSolUndoButton() {
-    const button = $("undoButton");
-    button.disabled = history.length === 0;
+    $("undoButton").disabled = history.length === 0;
   }
 
   $("profileSelect").addEventListener("change", event => {
@@ -231,11 +226,8 @@
   });
 
   $("newGame").addEventListener("click", () => {
-    if (chosenGame === "mahjong") {
-      startMahjong();
-    } else {
-      startSolitaire();
-    }
+    if (chosenGame === "mahjong") startMahjong();
+    else startSolitaire();
   });
 
   $("extraAction").addEventListener("click", () => {
@@ -251,75 +243,31 @@
 
   // ---------------- Mahjong ----------------
 
+  /*
+   * Minden arculatnak egyetlen, jól felismerhető képe van.
+   * Nincs alatta szöveg, és a párok azonos képet kapnak.
+   */
   function buildMahjongFacePool() {
-    const faces = [];
-    const chineseNumbers = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
-    const suitNames = ["萬", "筒", "索"];
-
-    for (let suit = 0; suit < suitNames.length; suit++) {
-      for (let number = 0; number < 9; number++) {
-        faces.push({
-          id: `suit-${suit}-${number}`,
-          symbol: chineseNumbers[number],
-          label: `${number + 1}${suitNames[suit]}`,
-          group: "mahjong"
-        });
-      }
-    }
-
-    const honors = [
-      ["東", "Kelet"], ["南", "Dél"], ["西", "Nyugat"], ["北", "Észak"],
-      ["中", "Vörös"], ["發", "Zöld"], ["白", "Fehér"]
+    const symbols = [
+      "🌸", "🌼", "🌺", "🌻", "🌷", "🌹", "🪷", "🪻",
+      "🏵️", "🥀", "🌱", "🌿", "🍀", "🍁", "🍂", "🍃",
+      "🐼", "🐉", "🐢", "🦋", "🐟", "🦊", "🐦", "🦢",
+      "🐈", "🦌", "🐇", "🐘", "🐸", "🐬", "🦉", "🐝",
+      "🦜", "🐕", "🦚", "🦩", "🦖", "🐙", "🐳", "🐿️",
+      "🏯", "🏮", "🏛️", "🏠", "🌉", "🗼", "🏰", "⛩️",
+      "🏘️", "🛕", "🏙️", "🏟️", "🏕️", "⛺", "🎎", "🪁",
+      "☀️", "🌙", "⭐", "☁️", "🎐", "🥁", "🪭", "🔔",
+      "🧧", "🎋", "🪨", "💎", "🌈", "🌊", "🏔️", "🪵",
+      "🥮", "🍵", "🫖", "🏺", "🪕", "🧿", "🪬", "🪇",
+      "🪔", "🎏", "🪸", "🪺", "🪻", "🌳", "🌴", "🌵"
     ];
 
-    honors.forEach(([symbol, label], index) => {
-      faces.push({ id: `honor-${index}`, symbol, label, group: "mahjong" });
-    });
+    const uniqueSymbols = [...new Set(symbols)];
 
-    const flowers = [
-      ["🌸", "Cseresznye"], ["🌼", "Nárcisz"], ["🌺", "Hibiszkusz"],
-      ["🌻", "Napraforgó"], ["🌷", "Tulipán"], ["🌹", "Rózsa"],
-      ["🪷", "Lótusz"], ["🍁", "Juhar"], ["🍀", "Lóhere"],
-      ["🌿", "Bambusz"], ["🌾", "Kalász"], ["🌱", "Hajtás"]
-    ];
-
-    flowers.forEach(([symbol, label], index) => {
-      faces.push({ id: `flower-${index}`, symbol, label, group: "flower" });
-    });
-
-    const animals = [
-      ["🐼", "Panda"], ["🐉", "Sárkány"], ["🐢", "Teknős"],
-      ["🦋", "Pillangó"], ["🐟", "Hal"], ["🦊", "Róka"],
-      ["🐦", "Madár"], ["🦢", "Hattyú"], ["🐈", "Macska"],
-      ["🦌", "Szarvas"], ["🐇", "Nyúl"], ["🐘", "Elefánt"]
-    ];
-
-    animals.forEach(([symbol, label], index) => {
-      faces.push({ id: `animal-${index}`, symbol, label, group: "animal" });
-    });
-
-    const buildings = [
-      ["🏯", "Pagoda"], ["🏮", "Lámpás"], ["🏛️", "Templom"],
-      ["🏠", "Ház"], ["🌉", "Híd"], ["🗼", "Torony"],
-      ["🏰", "Kastély"], ["⛩️", "Kapu"], ["🏘️", "Falu"],
-      ["🛕", "Szentély"], ["🌆", "Város"], ["🪷", "Kert"]
-    ];
-
-    buildings.forEach(([symbol, label], index) => {
-      faces.push({ id: `building-${index}`, symbol, label, group: "building" });
-    });
-
-    const ornaments = [
-      ["☀️", "Nap"], ["🌙", "Hold"], ["⭐", "Csillag"], ["☁️", "Felhő"],
-      ["🎐", "Szélcsengő"], ["🥁", "Dob"], ["🪭", "Legyező"], ["🔔", "Harang"],
-      ["🧧", "Ünnep"], ["🎋", "Dísz"], ["🪨", "Kő"], ["💎", "Jade"]
-    ];
-
-    ornaments.forEach(([symbol, label], index) => {
-      faces.push({ id: `ornament-${index}`, symbol, label, group: "ornament" });
-    });
-
-    return faces;
+    return uniqueSymbols.map((symbol, index) => ({
+      id: `picture-${index}-${symbol}`,
+      symbol
+    }));
   }
 
   function mahjongLayoutConfig(size) {
@@ -343,7 +291,6 @@
       });
     }
 
-    // A felső réteg középen helyezkedik el, és lefed néhány alsó lapkát.
     const candidateBases = positions.filter(pos =>
       pos.x >= Math.floor(cols * 0.25) &&
       pos.x < Math.ceil(cols * 0.75) &&
@@ -351,9 +298,9 @@
       pos.y < Math.ceil(rows * 0.8)
     );
 
-    const upperPositions = shuffle(candidateBases.slice()).slice(0, upper);
+    shuffle(candidateBases);
 
-    upperPositions.forEach(pos => {
+    candidateBases.slice(0, upper).forEach(pos => {
       positions.push({
         x: pos.x,
         y: pos.y,
@@ -367,10 +314,16 @@
   function makeMahjongDeal(size) {
     const { positions, cols, rows } = createMahjongPositions(size);
     const pairCount = size / 2;
-    const facePool = shuffle(buildMahjongFacePool()).slice(0, pairCount);
+    const facePool = shuffle(buildMahjongFacePool());
+
+    if (facePool.length < pairCount) {
+      throw new Error("Nincs elegendő különböző lapkakép ehhez a táblamérethez.");
+    }
+
+    const selectedFaces = facePool.slice(0, pairCount);
     const deck = [];
 
-    facePool.forEach(face => {
+    selectedFaces.forEach(face => {
       deck.push({ ...face }, { ...face });
     });
 
@@ -385,7 +338,7 @@
     return { tiles, cols, rows };
   }
 
-  function startMahjong(options = {}) {
+  function startMahjong() {
     chooseGame("mahjong");
     $("mahjongGame").hidden = false;
     $("solitaireGame").hidden = true;
@@ -485,10 +438,8 @@
         `${8 + tile.y * (tileH + gapY) - tile.layer * layerOffset}px`;
       button.style.zIndex = String(tile.layer * 100 + tile.y * 10 + tile.x);
       button.disabled = !isMahjongTileFree(tile);
-      button.setAttribute("aria-label", `${tile.label} lapka`);
-      button.innerHTML =
-        `<span class="tile-symbol">${tile.symbol}</span>` +
-        `<span class="tile-label">${tile.label}</span>`;
+      button.setAttribute("aria-label", "Mahjong lapka");
+      button.innerHTML = `<span class="tile-symbol">${tile.symbol}</span>`;
       button.addEventListener("click", () => pickMahjongTile(index));
 
       board.appendChild(button);
@@ -513,12 +464,11 @@
 
       if (tile) {
         slot.classList.add("filled");
+
         const piece = document.createElement("div");
         piece.className = "mah-tile";
-        piece.setAttribute("aria-label", `${tile.label} lapka a tálcán`);
-        piece.innerHTML =
-          `<span class="tile-symbol">${tile.symbol}</span>` +
-          `<span class="tile-label">${tile.label}</span>`;
+        piece.setAttribute("aria-label", "Mahjong lapka a tálcán");
+        piece.innerHTML = `<span class="tile-symbol">${tile.symbol}</span>`;
         slot.appendChild(piece);
       } else {
         slot.setAttribute("aria-label", `Üres tálcahely ${index + 1}`);
@@ -539,14 +489,14 @@
     });
   }
 
+  function updateMahUndoButton() {
+    $("undoButton").disabled = mahHistory.length === 0;
+  }
+
   function recordMahjongUndo() {
     mahHistory.push(mahjongSnapshot());
     if (mahHistory.length > 100) mahHistory.shift();
     updateMahUndoButton();
-  }
-
-  function updateMahUndoButton() {
-    $("undoButton").disabled = mahHistory.length === 0;
   }
 
   function undoMahjong() {
@@ -568,11 +518,7 @@
     if (mahGameOver || mahWon) return;
 
     const tile = mahTiles[index];
-
-    if (!isMahjongTileFree(tile)) {
-      showMessage("Ez a lapka még fedett vagy nem szabad.");
-      return;
-    }
+    if (!isMahjongTileFree(tile)) return;
 
     recordMahjongUndo();
     mahSelected = index;
@@ -582,7 +528,6 @@
     );
 
     if (matchingTrayIndex !== -1) {
-      // A kiválasztott lap és a tálcán lévő pár eltűnik.
       tile.removed = true;
       mahTray[matchingTrayIndex] = null;
       mahSelected = null;
@@ -605,7 +550,6 @@
     const emptyIndex = mahTray.findIndex(held => held === null);
 
     if (emptyIndex === -1) {
-      // Biztonsági ág: normál esetben a teljes tálcánál a parti már véget ér.
       mahHistory.pop();
       updateMahUndoButton();
       mahSelected = null;
@@ -645,13 +589,15 @@
   }
 
   function hasFreeMahjongTiles() {
-    return mahTiles.some(tile => !tile.removed && isMahjongTileFree(tile));
+    return mahTiles.some(tile =>
+      !tile.removed && isMahjongTileFree(tile)
+    );
   }
 
   function setMahjongStuckMessage() {
     mahGameOver = true;
     showMessage(
-      "A leosztás elakadt: nincs szabad tálcahely vagy választható lap. Ne játssz tovább ezzel a leosztással; válaszd az Újrakeverést vagy az Új játékot.",
+      "A leosztás elakadt: nincs szabad tálcahely vagy választható lap. Válaszd az Újrakeverést vagy az Új játékot.",
       0
     );
   }
@@ -661,8 +607,7 @@
     mahGameOver = true;
     stopMahjongTimer();
 
-    const seconds = Math.floor((Date.now() - mahStartedAt) / 1000);
-    const timeText = formatTime(seconds);
+    const elapsedSeconds = Math.floor((Date.now() - mahStartedAt) / 1000);
     const completedLevel = player().mahLevel;
 
     player().mahLevel++;
@@ -672,7 +617,10 @@
     $("gameLevel").textContent =
       `${player().name} · ${completedLevel}. szint kész`;
 
-    showMessage(`Gratulálok! Megoldottad ${timeText} alatt.`, 0);
+    showMessage(
+      `Gratulálok! Megoldottad ${formatTime(elapsedSeconds)} alatt.`,
+      0
+    );
   }
 
   function reshuffleMahjong() {
@@ -682,9 +630,7 @@
       "Újrakevered a lapkákat? Ez új leosztást és új időmérést indít."
     );
 
-    if (confirmed) {
-      startMahjong();
-    }
+    if (confirmed) startMahjong();
   }
 
   function updateMahjongTimer(reset = false) {
@@ -696,7 +642,7 @@
       return;
     }
 
-    if (!mahStartedAt) return;
+    if (!mahStartedAt || mahWon) return;
 
     const elapsed = Math.floor((Date.now() - mahStartedAt) / 1000);
     $("mahTimer").textContent = formatTime(elapsed);
@@ -1268,6 +1214,7 @@
       if (!didMove) {
         for (const pile of tableau) {
           if (!pile.length) continue;
+
           const card = pile[pile.length - 1];
           const index = foundations.findIndex((f, i) => canMoveToFoundation(i, card));
 
