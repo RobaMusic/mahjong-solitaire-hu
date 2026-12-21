@@ -50,7 +50,9 @@ button {
   place-content: center;
   padding: 24px;
   overflow: auto;
-  background: radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%), var(--bg);
+  background:
+    radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%),
+    var(--bg);
 }
 
 .home-header,
@@ -83,7 +85,8 @@ h1 span {
 }
 
 .subtitle,
-.home-footer {
+.home-footer,
+.size-note {
   color: var(--muted);
 }
 
@@ -189,6 +192,20 @@ select {
   font-weight: 750;
 }
 
+.size-picker {
+  margin-top: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.size-picker select {
+  width: 100%;
+}
+
+.size-note {
+  font-size: .82rem;
+}
+
 .start-button {
   width: 100%;
   margin-top: 20px;
@@ -205,16 +222,17 @@ select {
   font-size: .82rem;
 }
 
-/* A fejléc egy soros; a játéktábla külön görgethető. */
+/* Egysoros fejléc */
 .game-screen {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  min-height: 250px;
+  min-height: 260px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
+  background:
+    radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
 }
 
 .gamebar {
@@ -273,6 +291,19 @@ select {
   font-weight: 900;
 }
 
+.timer {
+  flex: 0 0 auto;
+  min-width: 48px;
+  padding: 4px 6px;
+  border: 1px solid #f5d67888;
+  border-radius: 8px;
+  color: #ffe08a;
+  background: #142e24;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+}
+
 .game-message {
   z-index: 2;
   flex: 0 0 auto;
@@ -296,6 +327,132 @@ select {
   flex-direction: column;
 }
 
+/* Mahjong tálca */
+.mahjong-area {
+  overflow: hidden;
+}
+
+.mah-topline {
+  flex: 0 0 auto;
+  padding: 4px 8px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #f7f4e9;
+  font-size: .78rem;
+}
+
+.mah-progress {
+  display: flex;
+  gap: 12px;
+  color: #e6f3e9;
+  font-variant-numeric: tabular-nums;
+}
+
+.tray-label {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.mah-tray {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  width: min(460px, calc(100% - 18px));
+  min-height: 67px;
+  margin: 2px auto 6px;
+  padding: 6px;
+  border: 2px solid #bd9a55;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #8e6335, #62401e);
+  box-shadow:
+    inset 0 2px 4px #f4d58c77,
+    0 4px 7px #06180f88;
+}
+
+.tray-slot {
+  min-width: 0;
+  min-height: 50px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #f2dcaa88;
+  border-radius: 7px;
+  background: #36281799;
+}
+
+.tray-slot.filled {
+  border: 0;
+  background: transparent;
+}
+
+/* Mind a tálcán, mind a táblán egységes lapkaméret. */
+.mah-tile {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: .78;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px solid #fff4d3;
+  border-radius: 7px;
+  color: #1a3628;
+  background: linear-gradient(145deg, #fffef4 0%, #eadcae 76%, #c9b77e 100%);
+  box-shadow:
+    0 3px 0 #b19a5e,
+    0 4px 5px #07150f99,
+    inset 0 1px 2px #fff;
+  font-weight: 900;
+}
+
+.mah-tile .tile-symbol {
+  font-size: clamp(17px, 5vw, 30px);
+  line-height: 1;
+}
+
+.mah-tile .tile-label {
+  max-width: 100%;
+  overflow: hidden;
+  color: #294738;
+  font-size: clamp(7px, 2vw, 10px);
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mah-tile.board-tile {
+  position: absolute;
+  width: var(--tile-w);
+  height: var(--tile-h);
+  aspect-ratio: auto;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.mah-tile.board-tile:hover {
+  filter: brightness(1.06);
+}
+
+.mah-tile.blocked {
+  filter: brightness(.58) saturate(.7);
+}
+
+.mah-tile.selected {
+  outline: 3px solid #ffcc4d;
+  outline-offset: 1px;
+}
+
+.mah-tile:disabled {
+  cursor: default;
+}
+
+/* Mahjong tábla */
 .board-scroll {
   flex: 1;
   min-width: 0;
@@ -307,45 +464,28 @@ select {
   touch-action: pan-x pan-y;
 }
 
-/* Mahjong */
+.mahjong-scroll {
+  width: 100%;
+}
+
 .mahjong-board {
+  --tile-w: 42px;
+  --tile-h: 55px;
+  --tile-gap-x: 4px;
+  --tile-gap-y: 5px;
+
   position: relative;
   margin: 0 auto;
   border: 2px solid #78987a;
-  border-radius: 16px;
-  background: #15533a;
-  box-shadow: inset 0 0 32px #092d20aa, 0 8px 24px #06180f55;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at center, #23714e, #15533a 75%, #10452f);
+  box-shadow: inset 0 0 26px #092d20aa, 0 6px 18px #06180f55;
 }
 
-.tile {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #fff9e7, #e5d4a4);
-  color: #163f2c;
-  font-weight: 900;
-  box-shadow: 0 4px 0 #b7a877, 0 6px 8px #07150f88;
-}
-
-.tile.selected {
-  outline: 4px solid var(--gold);
-  transform: translateY(-5px);
-}
-
-.tile.blocked {
-  filter: brightness(.62);
-}
-
-.tile.removed {
-  display: none;
-}
-
-/* Solitaire: hét oszlop együtt fér el a kijelző szélességében. */
+/* Solitaire */
 .solitaire-scroll {
-  width: 100%;
-  overflow: auto;
+  display: block;
 }
 
 .solitaire-board {
@@ -419,20 +559,16 @@ select {
   background: #fff !important;
   box-shadow: 0 2px 5px #05160fbb;
   font-weight: 950;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
 }
 
 .card.red {
-  color: var(--red-card);
+  color: #d00019;
   border-color: #d00019;
-  background: #fff !important;
 }
 
 .card.black {
-  color: var(--black-card);
+  color: #080d0a;
   border-color: #080d0a;
-  background: #fff !important;
 }
 
 .card.red::before,
@@ -479,7 +615,7 @@ select {
 }
 
 .card.selected {
-  outline: 4px solid var(--gold);
+  outline: 4px solid #ffd36e;
   outline-offset: 1px;
   z-index: 100 !important;
 }
@@ -543,6 +679,23 @@ select {
 }
 
 @media (max-width: 600px) {
+  .home-screen {
+    display: block;
+    padding: 18px 12px;
+  }
+
+  .home-header {
+    margin-top: 12px;
+  }
+
+  .game-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .game-choice {
+    min-height: 120px;
+  }
+
   .button-label {
     display: none;
   }
@@ -550,6 +703,7 @@ select {
   .header-button {
     width: 32px;
     min-width: 32px;
+    min-height: 32px;
     padding: 2px;
     text-align: center;
   }
@@ -566,6 +720,40 @@ select {
     font-size: .53rem;
   }
 
+  .mah-topline {
+    font-size: .7rem;
+  }
+
+  .mah-progress {
+    gap: 7px;
+  }
+
+  .mah-tray {
+    min-height: 59px;
+    gap: 5px;
+    padding: 5px;
+    margin-bottom: 3px;
+  }
+
+  .tray-slot {
+    min-height: 45px;
+  }
+
+  .mahjong-board {
+    --tile-w: 39px;
+    --tile-h: 51px;
+    --tile-gap-x: 3px;
+    --tile-gap-y: 4px;
+  }
+
+  .mah-tile .tile-symbol {
+    font-size: 21px;
+  }
+
+  .mah-tile .tile-label {
+    font-size: 7px;
+  }
+
   .solitaire-board {
     --gap: 3px;
     --step-up: 21px;
@@ -574,7 +762,33 @@ select {
   }
 }
 
-/* Fekvő telefonon kisebb felső sáv, több hely a teljes táblának. */
+@media (max-width: 390px) {
+  .mahjong-board {
+    --tile-w: 34px;
+    --tile-h: 46px;
+    --tile-gap-x: 2px;
+    --tile-gap-y: 3px;
+  }
+
+  .mah-tile .tile-symbol {
+    font-size: 18px;
+  }
+
+  .mah-tray {
+    min-height: 54px;
+  }
+
+  .tray-slot {
+    min-height: 40px;
+  }
+
+  .timer {
+    min-width: 42px;
+    padding-inline: 4px;
+    font-size: .82rem;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 560px) {
   .gamebar {
     flex-basis: 38px;
@@ -587,17 +801,32 @@ select {
     min-height: 30px;
   }
 
-  .game-message:not(:empty) {
+  .mah-topline {
     padding-block: 1px;
   }
 
-  .board-scroll {
-    padding-top: 3px;
-    padding-bottom: 8px;
+  .mah-tray {
+    min-height: 48px;
+    width: min(360px, calc(100% - 18px));
+    margin-block: 1px 2px;
+    padding: 3px;
   }
 
-  .solitaire-board {
-    --step-up: 18px;
-    --step-down: 12px;
+  .tray-slot {
+    min-height: 38px;
+  }
+
+  .mah-tile {
+    aspect-ratio: 1.05;
+  }
+
+  .mahjong-board {
+    --tile-w: 38px;
+    --tile-h: 43px;
+    --tile-gap-y: 3px;
+  }
+
+  .mah-tile .tile-symbol {
+    font-size: 17px;
   }
 }
