@@ -1,8 +1,9 @@
 "use strict";
 
 (() => {
-  const STORAGE_KEY = "csaladiJatekok_v10";
+  const STORAGE_KEY = "csaladiJatekok_v11";
   const OLD_KEYS = [
+    "csaladiJatekok_v10",
     "csaladiJatekok_v9",
     "csaladiJatekok_v8",
     "csaladiJatekok_v7",
@@ -82,6 +83,8 @@
   let mahWon = false;
   let mahStartedAt = 0;
   let mahTimerHandle = null;
+  let mahResizeObserver = null;
+  let lastMahLayoutKey = "";
 
   let stock = [];
   let waste = [];
@@ -151,6 +154,7 @@
 
   function chooseGame(game) {
     chosenGame = game;
+
     document.querySelectorAll(".game-choice").forEach(button => {
       button.classList.toggle("selected", button.dataset.game === game);
     });
@@ -168,6 +172,7 @@
 
   $("mahSize").addEventListener("change", event => {
     const size = Number(event.target.value);
+
     if ([36, 72, 108, 144].includes(size)) {
       player().mahSize = size;
       save();
@@ -219,6 +224,7 @@
 
   $("backHome").addEventListener("click", () => {
     stopMahjongTimer();
+    disconnectMahjongResize();
     $("gameScreen").hidden = true;
     $("homeScreen").hidden = false;
     clearMessage();
@@ -243,10 +249,6 @@
 
   // ---------------- Mahjong ----------------
 
-  /*
-   * Minden arculatnak egyetlen, jól felismerhető képe van.
-   * Nincs alatta szöveg, és a párok azonos képet kapnak.
-   */
   function buildMahjongFacePool() {
     const symbols = [
       "🌸", "🌼", "🌺", "🌻", "🌷", "🌹", "🪷", "🪻",
@@ -258,13 +260,11 @@
       "🏘️", "🛕", "🏙️", "🏟️", "🏕️", "⛺", "🎎", "🪁",
       "☀️", "🌙", "⭐", "☁️", "🎐", "🥁", "🪭", "🔔",
       "🧧", "🎋", "🪨", "💎", "🌈", "🌊", "🏔️", "🪵",
-      "🥮", "🍵", "🫖", "🏺", "🪕", "🧿", "🪬", "🪇",
-      "🪔", "🎏", "🪸", "🪺", "🪻", "🌳", "🌴", "🌵"
+      "🥮", "🍵", "🫖", "🏺", "🪕", "🧿", "🪔", "🎏",
+      "🪸", "🪺", "🌳", "🌴", "🌵", "🪷"
     ];
 
-    const uniqueSymbols = [...new Set(symbols)];
-
-    return uniqueSymbols.map((symbol, index) => ({
+    return [...new Set(symbols)].map((symbol, index) => ({
       id: `picture-${index}-${symbol}`,
       symbol
     }));
@@ -363,6 +363,7 @@
     mahMatchedPairs = 0;
     mahGameOver = false;
     mahWon = false;
+    lastMahLayoutKey = "";
 
     $("gameLevel").textContent =
       `${player().name} · ${player().mahLevel}. szint · ${mahSize} lapka`;
@@ -370,6 +371,7 @@
     clearMessage();
     updateMahjongTimer(true);
     updateMahUndoButton();
+    connectMahjongResize();
     renderMahjong();
   }
 
@@ -402,19 +404,66 @@
     return !leftBlocked || !rightBlocked;
   }
 
-  function renderMahjong() {
-    renderTray();
-
+  function calculateMahjongTileSize() {
+    const scroller = document.querySelector(".mahjong-scroll");
     const board = $("mahjongBoard");
-    const style = getComputedStyle(board);
-    const tileW = parseFloat(style.getPropertyValue("--tile-w")) || 42;
-    const tileH = parseFloat(style.getPropertyValue("--tile-h")) || 55;
-    const gapX = parseFloat(style.getPropertyValue("--tile-gap-x")) || 4;
-    const gapY = parseFloat(style.getPropertyValue("--tile-gap-y")) || 5;
-    const layerOffset = Math.max(3, Math.round(tileW * 0.1));
 
-    board.style.width = `${mahCols * (tileW + gapX) + 16}px`;
-    board.style.height = `${mahRows * (tileH + gapY) + 16}px`;
+    const availableWidth = Math.max(180, scroller.clientWidth - 24);
+    const availableHeight = Math.max(160, scroller.clientHeight - 24);
+
+    const gapX = availableWidth < 420 ? 2 : 5;
+    const gapY = availableWidth < 420 ? 3 : 5;
+    const aspect = 1.28;
+
+    const fitWidth =
+      (availableWidth - (mahCols - 1) * gapX - 16) / mahCols;
+
+    const fitHeight =
+      (availableHeight - (mahRows - 1) * gapY - 16) /
+      (mahRows * aspect);
+
+    /*
+     * Lapkák a kijelzőhöz igazodnak, de nem nőnek túl nagyra.
+     * A szélesség és magasság alapján választjuk ki a biztonságosan
+     * elférő legnagyobb méretet.
+     */
+    const tileW = Math.max(22, Math.floor(Math.min(112, fitWidth, fitHeight)));
+    const tileH = Math.round(tileW * aspect);
+    const layerOffset = Math.max(3, Math.round(tileW * 0.09));
+    const symbolSize = Math.max(17, Math.round(tileW * 0.68));
+
+    const key = [
+      scroller.clientWidth,
+      scroller.clientHeight,
+      mahCols,
+      mahRows,
+      tileW,
+      tileH
+    ].join(":");
+
+    board.style.setProperty("--tile-w", `${tileW}px`);
+    board.style.setProperty("--tile-h", `${tileH}px`);
+    board.style.setProperty("--tile-gap-x", `${gapX}px`);
+    board.style.setProperty("--tile-gap-y", `${gapY}px`);
+    board.style.setProperty("--symbol-size", `${symbolSize}px`);
+
+    return { tileW, tileH, gapX, gapY, layerOffset, key };
+  }
+
+  function renderMahjong() {
+    const board = $("mahjongBoard");
+    if (!board) return;
+
+    const layout = calculateMahjongTileSize();
+    const { tileW, tileH, gapX, gapY, layerOffset } = layout;
+
+    const boardWidth =
+      mahCols * tileW + (mahCols - 1) * gapX + 16 + layerOffset;
+    const boardHeight =
+      mahRows * tileH + (mahRows - 1) * gapY + 16 + layerOffset;
+
+    board.style.width = `${boardWidth}px`;
+    board.style.height = `${boardHeight}px`;
     board.innerHTML = "";
 
     mahTiles.forEach((tile, index) => {
@@ -445,12 +494,11 @@
       board.appendChild(button);
     });
 
-    const boardRemaining = mahTiles.filter(tile => !tile.removed).length;
-    const trayRemaining = mahTray.filter(Boolean).length;
-
     $("mahRemaining").textContent =
-      `Hátralévő lapka: ${boardRemaining + trayRemaining}`;
+      `Hátralévő lapka: ${mahTiles.filter(tile => !tile.removed).length + mahTray.filter(Boolean).length}`;
     $("mahMatched").textContent = `Párok: ${mahMatchedPairs}`;
+
+    renderTray();
     updateMahUndoButton();
   }
 
@@ -543,7 +591,6 @@
       } else if (!hasFreeMahjongTiles() && remainingOnBoard) {
         setMahjongStuckMessage();
       }
-
       return;
     }
 
@@ -589,9 +636,7 @@
   }
 
   function hasFreeMahjongTiles() {
-    return mahTiles.some(tile =>
-      !tile.removed && isMahjongTileFree(tile)
-    );
+    return mahTiles.some(tile => !tile.removed && isMahjongTileFree(tile));
   }
 
   function setMahjongStuckMessage() {
@@ -652,6 +697,26 @@
     if (mahTimerHandle) {
       clearInterval(mahTimerHandle);
       mahTimerHandle = null;
+    }
+  }
+
+  function connectMahjongResize() {
+    disconnectMahjongResize();
+
+    const scroller = document.querySelector(".mahjong-scroll");
+
+    if ("ResizeObserver" in window) {
+      mahResizeObserver = new ResizeObserver(() => {
+        requestAnimationFrame(renderMahjong);
+      });
+      mahResizeObserver.observe(scroller);
+    }
+  }
+
+  function disconnectMahjongResize() {
+    if (mahResizeObserver) {
+      mahResizeObserver.disconnect();
+      mahResizeObserver = null;
     }
   }
 
@@ -733,6 +798,7 @@
   function startSolitaire() {
     chooseGame("solitaire");
     stopMahjongTimer();
+    disconnectMahjongResize();
     $("mahjongGame").hidden = true;
     $("solitaireGame").hidden = false;
     $("gameTitle").textContent = "Klondike";
@@ -1203,7 +1269,9 @@
 
       if (waste.length) {
         const card = waste[waste.length - 1];
-        const index = foundations.findIndex((pile, i) => canMoveToFoundation(i, card));
+        const index = foundations.findIndex((pile, i) =>
+          canMoveToFoundation(i, card)
+        );
 
         if (index !== -1) {
           foundations[index].push(waste.pop());
@@ -1216,7 +1284,9 @@
           if (!pile.length) continue;
 
           const card = pile[pile.length - 1];
-          const index = foundations.findIndex((f, i) => canMoveToFoundation(i, card));
+          const index = foundations.findIndex((f, i) =>
+            canMoveToFoundation(i, card)
+          );
 
           if (index !== -1) {
             foundations[index].push(pile.pop());
@@ -1286,8 +1356,11 @@
   window.addEventListener("resize", () => {
     if ($("gameScreen").hidden) return;
 
-    if (chosenGame === "mahjong") renderMahjong();
-    else renderSolitaire();
+    if (chosenGame === "mahjong") {
+      requestAnimationFrame(renderMahjong);
+    } else {
+      renderSolitaire();
+    }
   });
 
   window.addEventListener("orientationchange", () => {
