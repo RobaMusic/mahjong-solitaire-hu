@@ -21,13 +21,19 @@
 
       <div class="home-card">
         <label for="profileSelect">Játékos</label>
+
         <div class="profile-controls">
           <select id="profileSelect"></select>
-          <button id="addProfile" class="button button-secondary" type="button">＋ Új játékos</button>
-          <button id="deleteProfile" class="button button-quiet" type="button">Profil törlése</button>
+          <button id="addProfile" class="button button-secondary" type="button">
+            ＋ Új játékos
+          </button>
+          <button id="deleteProfile" class="button button-quiet" type="button">
+            Profil törlése
+          </button>
         </div>
 
         <label class="section-label">Válassz játékot</label>
+
         <div class="game-choices">
           <button class="game-choice selected" type="button" data-game="mahjong">
             <span class="choice-icon">🀄</span>
@@ -35,6 +41,7 @@
             <span class="choice-desc">Párosítsd az egyforma, szabad lapkákat.</span>
             <span id="mahHomeLevel" class="choice-level"></span>
           </button>
+
           <button class="game-choice" type="button" data-game="solitaire">
             <span class="choice-icon">🂡</span>
             <span class="choice-title">Klondike Solitaire</span>
@@ -43,33 +50,49 @@
           </button>
         </div>
 
-        <button id="startGame" class="button button-start" type="button">Játék indítása</button>
-        <div class="home-footer">A profilok és a haladás ezen az eszközön, ebben a böngészőben tárolódnak.</div>
+        <button id="startGame" class="button button-start" type="button">
+          Játék indítása
+        </button>
+
+        <div class="home-footer">
+          A profilok és a haladás ezen az eszközön, ebben a böngészőben tárolódnak.
+        </div>
       </div>
     </section>
 
     <section id="gameScreen" class="screen game-screen" hidden>
       <header class="gamebar">
-        <button id="backHome" class="button button-back" type="button">← Főmenü</button>
+        <button id="backHome" class="button button-back" type="button">
+          ← Főmenü
+        </button>
+
         <div id="gameTitle" class="game-title"></div>
         <div id="gameLevel" class="game-level"></div>
+
         <div class="game-actions">
-          <button id="newGame" class="button button-small" type="button">Új parti</button>
-          <button id="extraAction" class="button button-small" type="button" hidden></button>
+          <button id="newGame" class="button button-small" type="button">
+            Új parti
+          </button>
+          <button id="extraAction" class="button button-small" type="button" hidden>
+          </button>
         </div>
       </header>
 
       <div id="gameMessage" class="game-message" aria-live="polite"></div>
 
       <div id="mahjongGame" class="game-area" hidden>
-        <div class="game-help">Párosíts két egyforma, szabad lapkát. Legalább az egyik oldaluk legyen nyitott.</div>
+        <div class="game-help">
+          Párosíts két egyforma, szabad lapkát. Legalább az egyik oldaluk legyen nyitott.
+        </div>
         <div class="mahjong-scroll">
           <div id="mahjongBoard" class="mahjong-board"></div>
         </div>
       </div>
 
       <div id="solitaireGame" class="game-area" hidden>
-        <div class="game-help">A lapra koppintva jelöld ki, majd koppints a célhelyre. Dupla koppintással célkupacra teheted.</div>
+        <div class="game-help">
+          Koppints a lapra, majd a célhelyre. Dupla koppintással a játék megkeresi a szabályos helyét.
+        </div>
         <div class="solitaire-scroll">
           <div id="solitaireBoard" class="solitaire-board"></div>
         </div>
