@@ -58,6 +58,7 @@
   const player = () => data.users[data.active];
 
   let chosenGame = "mahjong";
+
   let mahTiles = [];
   let mahSelected = -1;
   let mahCols = 8;
@@ -92,18 +93,24 @@
     const box = $("gameMessage");
     box.textContent = text;
 
-    if (messageTimer) clearTimeout(messageTimer);
+    if (messageTimer) {
+      clearTimeout(messageTimer);
+      messageTimer = null;
+    }
 
     if (text && duration > 0) {
       messageTimer = setTimeout(() => {
         box.textContent = "";
+        messageTimer = null;
       }, duration);
     }
   }
 
   function clearMessage() {
-    if (messageTimer) clearTimeout(messageTimer);
-    messageTimer = null;
+    if (messageTimer) {
+      clearTimeout(messageTimer);
+      messageTimer = null;
+    }
     $("gameMessage").textContent = "";
   }
 
@@ -183,8 +190,11 @@
     $("homeScreen").hidden = true;
     $("gameScreen").hidden = false;
 
-    if (chosenGame === "mahjong") startMahjong();
-    else startSolitaire();
+    if (chosenGame === "mahjong") {
+      startMahjong();
+    } else {
+      startSolitaire();
+    }
   });
 
   $("backHome").addEventListener("click", () => {
@@ -195,8 +205,11 @@
   });
 
   $("newGame").addEventListener("click", () => {
-    if (chosenGame === "mahjong") startMahjong();
-    else startSolitaire();
+    if (chosenGame === "mahjong") {
+      startMahjong();
+    } else {
+      startSolitaire();
+    }
   });
 
   $("extraAction").addEventListener("click", shuffleMahjongRemaining);
@@ -238,7 +251,10 @@
     const faces = shuffle(makeMahjongFaces(pairCount));
     const deck = [];
 
-    for (const face of faces) deck.push(face, face);
+    for (const face of faces) {
+      deck.push(face, face);
+    }
+
     shuffle(deck);
 
     mahTiles = deck.map((face, index) => ({
@@ -298,6 +314,7 @@
 
     mahTiles.forEach((tile, index) => {
       const button = document.createElement("button");
+
       button.className =
         "tile" +
         (mahjongFree(tile) ? "" : " blocked") +
@@ -311,6 +328,7 @@
       button.style.top = `${8 + tile.y * gapY}px`;
       button.style.fontSize = small ? "19px" : "25px";
       button.addEventListener("click", () => pickMahjong(index));
+
       board.appendChild(button);
     });
   }
@@ -422,7 +440,11 @@
 
   function recordUndo() {
     history.push(snapshot());
-    if (history.length > 100) history.shift();
+
+    if (history.length > 100) {
+      history.shift();
+    }
+
     updateUndoButton();
   }
 
@@ -430,6 +452,7 @@
     if (!history.length) return;
 
     const previous = JSON.parse(history.pop());
+
     stock = previous.stock;
     waste = previous.waste;
     foundations = previous.foundations;
@@ -438,6 +461,7 @@
     solitaireWon = previous.solitaireWon;
     lastTap = { key: "", time: 0 };
 
+    // A visszavonás szándékosan nem jelenít meg külön üzenetet.
     clearMessage();
     renderSolitaire();
   }
@@ -464,9 +488,11 @@
 
     tableau = Array.from({ length: 7 }, (_, column) => {
       const pile = deck.splice(0, column + 1);
+
       pile.forEach((card, index) => {
         card.faceUp = index === pile.length - 1;
       });
+
       return pile;
     });
 
@@ -487,14 +513,17 @@
 
   function createCardButton(card, extraClass, handler) {
     const button = document.createElement("button");
+
     button.className =
       `card ${isRed(card) ? "red" : "black"} ${extraClass || ""}`;
+
     button.innerHTML = cardMarkup(card);
     button.setAttribute(
       "aria-label",
       `${rankLabel(card.rank)} ${isRed(card) ? "piros" : "fekete"} ${card.suit}`
     );
     button.addEventListener("click", handler);
+
     return button;
   }
 
@@ -528,6 +557,7 @@
 
     if (waste.length) {
       const card = waste[waste.length - 1];
+
       wasteSlot.appendChild(createCardButton(
         card,
         selected?.type === "waste" ? "selected" : "",
@@ -566,7 +596,9 @@
       const holder = document.createElement("div");
       holder.className = "pile tableau";
 
-      if (!pile.length && selected) holder.classList.add("empty-target");
+      if (!pile.length && selected) {
+        holder.classList.add("empty-target");
+      }
 
       const offsets = pile.map(card => card.faceUp ? stepUp : stepDown);
       const stackHeight = pile.length
@@ -576,7 +608,9 @@
       holder.style.height = `${stackHeight}px`;
 
       holder.addEventListener("click", event => {
-        if (event.target === holder) moveToTableau(column);
+        if (event.target === holder) {
+          moveToTableau(column);
+        }
       });
 
       let top = 3;
@@ -673,7 +707,11 @@
       return waste.length ? [waste[waste.length - 1]] : [];
     }
 
-    return tableau[selected.column].slice(selected.index);
+    if (selected.type === "tableau") {
+      return tableau[selected.column].slice(selected.index);
+    }
+
+    return [];
   }
 
   function removeSelected() {
@@ -684,14 +722,18 @@
       return card ? [card] : [];
     }
 
-    const pile = tableau[selected.column];
-    const moved = pile.splice(selected.index);
+    if (selected.type === "tableau") {
+      const pile = tableau[selected.column];
+      const moved = pile.splice(selected.index);
 
-    if (pile.length && !pile[pile.length - 1].faceUp) {
-      pile[pile.length - 1].faceUp = true;
+      if (pile.length && !pile[pile.length - 1].faceUp) {
+        pile[pile.length - 1].faceUp = true;
+      }
+
+      return moved;
     }
 
-    return moved;
+    return [];
   }
 
   function canMoveToTableau(column) {
@@ -700,12 +742,21 @@
     const cards = selectedCards();
     if (!cards.length) return false;
 
-    if (selected.type === "tableau" && selected.column === column) return false;
+    if (selected.type === "tableau" && selected.column === column) {
+      return false;
+    }
+
+    // Lapcsoport csak akkor vihető, ha minden benne lévő lap felfelé néz.
+    if (cards.some(card => !card.faceUp)) {
+      return false;
+    }
 
     const movingCard = cards[0];
     const destination = tableau[column];
 
-    if (!destination.length) return movingCard.rank === 13;
+    if (!destination.length) {
+      return movingCard.rank === 13;
+    }
 
     const top = destination[destination.length - 1];
 
@@ -723,10 +774,12 @@
     }
 
     recordUndo();
+
     const moved = removeSelected();
     tableau[column].push(...moved);
     selected = null;
     lastTap = { key: "", time: 0 };
+
     clearMessage();
     renderSolitaire();
     return true;
@@ -759,6 +812,7 @@
     foundations[index].push(removeSelected()[0]);
     selected = null;
     lastTap = { key: "", time: 0 };
+
     clearMessage();
     renderSolitaire();
     checkWin();
@@ -777,11 +831,17 @@
       if (!selected || selected.type !== "waste") {
         selected = { type: "waste" };
       }
-      if (!autoMoveSelected()) renderSolitaire();
+
+      if (!autoMoveSelected()) {
+        renderSolitaire();
+      }
       return;
     }
 
-    selected = selected?.type === "waste" ? null : { type: "waste" };
+    selected = selected?.type === "waste"
+      ? null
+      : { type: "waste" };
+
     renderSolitaire();
   }
 
@@ -789,15 +849,20 @@
     const key = `tableau-${column}-${index}`;
 
     if (detectDouble(key)) {
-      if (
-        selected?.type !== "tableau" ||
-        selected.column !== column ||
-        selected.index !== index
-      ) {
+      // Ha ugyanazt a lapot vagy a kijelölt csoport kezdetét
+      // koppintják duplán, megtartjuk a csoport kijelölését.
+      const sameSelection =
+        selected?.type === "tableau" &&
+        selected.column === column &&
+        selected.index === index;
+
+      if (!sameSelection) {
         selected = { type: "tableau", column, index };
       }
 
-      if (!autoMoveSelected()) renderSolitaire();
+      if (!autoMoveSelected()) {
+        renderSolitaire();
+      }
       return;
     }
 
@@ -810,6 +875,8 @@
         }
       } else if (index === tableau[column].length - 1) {
         if (moveToTableau(column)) return;
+
+        // Hibás cél esetén a kiinduló lap kijelölése megmarad.
         renderSolitaire();
         return;
       }
@@ -819,42 +886,75 @@
     renderSolitaire();
   }
 
+  /*
+   * Egy lap dupla koppintásakor előbb próbáljuk a célkupacot,
+   * majd az oszlopot. Lapcsoportnál csak oszlopba helyezünk,
+   * mert célkupacra egyszerre csak egy lap tehető.
+   */
   function autoMoveSelected() {
     if (!selected) {
-      showMessage("Előbb válassz ki egy lapot.");
+      showMessage("Előbb válassz ki egy lapot vagy lapcsoportot.");
       return false;
     }
 
     const cards = selectedCards();
 
-    if (cards.length !== 1) {
-      showMessage("Lapcsoportot nem lehet automatikusan áthelyezni.");
+    if (!cards.length || cards.some(card => !card.faceUp)) {
+      showMessage("Ez a kijelölés nem mozgatható.");
       return false;
     }
 
-    const card = cards[0];
+    const isGroup = cards.length > 1;
 
-    const foundationIndex = foundations.findIndex(pile => {
-      if (!pile.length) return card.rank === 1;
-      const top = pile[pile.length - 1];
-      return top.suit === card.suit && card.rank === top.rank + 1;
-    });
+    if (!isGroup) {
+      const card = cards[0];
 
-    if (foundationIndex !== -1) return moveToFoundation(foundationIndex);
+      const foundationIndex = foundations.findIndex(pile => {
+        if (!pile.length) {
+          return card.rank === 1;
+        }
 
+        const top = pile[pile.length - 1];
+        return top.suit === card.suit && card.rank === top.rank + 1;
+      });
+
+      if (foundationIndex !== -1) {
+        return moveToFoundation(foundationIndex);
+      }
+    }
+
+    // Egyetlen lapnál vagy lapcsoportnál is keressük a szabályos oszlopot.
     const targetColumn = tableau.findIndex((pile, index) => {
-      if (selected.type === "tableau" && selected.column === index) return false;
-      if (!pile.length) return card.rank === 13;
+      if (
+        selected.type === "tableau" &&
+        selected.column === index
+      ) {
+        return false;
+      }
+
+      const firstCard = cards[0];
+
+      if (!pile.length) {
+        return firstCard.rank === 13;
+      }
 
       const top = pile[pile.length - 1];
+
       return top.faceUp &&
-        isRed(top) !== isRed(card) &&
-        top.rank === card.rank + 1;
+        isRed(top) !== isRed(firstCard) &&
+        top.rank === firstCard.rank + 1;
     });
 
-    if (targetColumn !== -1) return moveToTableau(targetColumn);
+    if (targetColumn !== -1) {
+      return moveToTableau(targetColumn);
+    }
 
-    showMessage("Most nincs szabályos hely, ahová ez a lap áttehető.");
+    showMessage(
+      isGroup
+        ? "Ehhez a lapcsoporthoz most nincs szabályos céloszlop."
+        : "Most nincs szabályos hely, ahová ez a lap áttehető."
+    );
+
     return false;
   }
 
@@ -875,8 +975,10 @@
 
       if (waste.length) {
         const card = waste[waste.length - 1];
+
         const foundationIndex = foundations.findIndex(pile => {
           if (!pile.length) return card.rank === 1;
+
           const top = pile[pile.length - 1];
           return top.suit === card.suit && card.rank === top.rank + 1;
         });
@@ -894,8 +996,10 @@
           if (!pile.length) continue;
 
           const card = pile[pile.length - 1];
+
           const foundationIndex = foundations.findIndex(foundation => {
             if (!foundation.length) return card.rank === 1;
+
             const top = foundation[foundation.length - 1];
             return top.suit === card.suit && card.rank === top.rank + 1;
           });
@@ -919,11 +1023,15 @@
           card.faceUp = true;
           waste.push(card);
         }
+
         continue;
       }
 
       if (waste.length && !recycled) {
-        stock = waste.reverse().map(card => ({ ...card, faceUp: false }));
+        stock = waste.reverse().map(card => ({
+          ...card,
+          faceUp: false
+        }));
         waste = [];
         recycled = true;
         continue;
@@ -938,10 +1046,14 @@
     }
 
     history.push(before);
-    if (history.length > 100) history.shift();
+
+    if (history.length > 100) {
+      history.shift();
+    }
 
     selected = null;
     lastTap = { key: "", time: 0 };
+
     clearMessage();
     renderSolitaire();
     checkWin();
@@ -950,19 +1062,28 @@
   function checkWin() {
     if (solitaireWon) return;
 
-    const total = foundations.reduce((sum, pile) => sum + pile.length, 0);
+    const total = foundations.reduce(
+      (sum, pile) => sum + pile.length,
+      0
+    );
+
     if (total !== 52) return;
 
     solitaireWon = true;
+
     const completedLevel = player().solLevel;
     player().solLevel++;
+
     save();
     updateHome();
 
     $("gameLevel").textContent =
       `${player().name} · ${completedLevel}. szint kész`;
 
-    showMessage("Kész a feladat — gratulálok! Minden lap a helyére került.", 6000);
+    showMessage(
+      "Kész a feladat — gratulálok! Minden lap a helyére került.",
+      6000
+    );
   }
 
   window.addEventListener("resize", () => {
