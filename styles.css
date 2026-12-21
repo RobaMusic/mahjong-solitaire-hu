@@ -6,8 +6,6 @@
   --text: #f7f4e9;
   --muted: #bfd0c4;
   --gold: #ffd36e;
-  --red-card: #d00019;
-  --black-card: #080d0a;
 }
 
 * {
@@ -51,9 +49,7 @@ button {
   place-content: center;
   padding: 24px;
   overflow: auto;
-  background:
-    radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%),
-    var(--bg);
+  background: radial-gradient(ellipse at 50% 0%, #28523d, transparent 58%), var(--bg);
 }
 
 .home-header,
@@ -223,7 +219,7 @@ select {
   font-size: .82rem;
 }
 
-/* Egysoros fejléc és játéktér */
+/* Egysoros fejléc */
 .game-screen {
   width: 100%;
   height: 100vh;
@@ -232,8 +228,7 @@ select {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
+  background: radial-gradient(ellipse at center, #24734f, #15533a 72%, #103d2c);
 }
 
 .gamebar {
@@ -368,9 +363,7 @@ select {
   border: 2px solid #bd9a55;
   border-radius: 12px;
   background: linear-gradient(180deg, #8e6335, #62401e);
-  box-shadow:
-    inset 0 2px 4px #f4d58c77,
-    0 4px 7px #06180f88;
+  box-shadow: inset 0 2px 4px #f4d58c77, 0 4px 7px #06180f88;
 }
 
 .tray-slot {
@@ -388,21 +381,18 @@ select {
   background: transparent;
 }
 
-/* Mahjong lapkák: jól olvasható szám és típusfelirat */
+/* Lapkán csak a nagy ábra látszik, felirat nincs. */
 .mah-tile {
   width: 100%;
   min-width: 0;
   aspect-ratio: .78;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
+  display: grid;
+  place-items: center;
   padding: 2px;
   overflow: hidden;
   border: 1px solid #fff4d3;
-  border-radius: 7px;
+  border-radius: 8px;
   color: #1a3628;
   background: linear-gradient(145deg, #fffef4 0%, #eadcae 76%, #c9b77e 100%);
   box-shadow:
@@ -413,27 +403,10 @@ select {
 }
 
 .mah-tile .tile-symbol {
-  font-size: clamp(17px, 5vw, 30px);
-  line-height: 1;
-  font-weight: 950;
-}
-
-/* Típusjelölő nagyobb, sötét és világos háttérrel elválasztva. */
-.mah-tile .tile-label {
   display: block;
-  max-width: 100%;
-  padding: 2px 4px;
-  overflow: hidden;
-  border: 1px solid #526c48;
-  border-radius: 4px;
-  color: #102b1e;
-  background: #fff9df;
-  font-size: clamp(9px, 2.6vw, 12px);
-  font-weight: 1000;
-  line-height: 1.05;
+  font-size: clamp(24px, 7vw, 40px);
+  line-height: 1;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .mah-tile.board-tile {
@@ -441,16 +414,11 @@ select {
   width: var(--tile-w);
   height: var(--tile-h);
   aspect-ratio: auto;
-  padding: 2px;
   cursor: pointer;
 }
 
 .mah-tile.board-tile .tile-symbol {
-  font-size: clamp(16px, 4.8vw, 25px);
-}
-
-.mah-tile.board-tile .tile-label {
-  font-size: clamp(9px, 2.5vw, 12px);
+  font-size: clamp(19px, 5vw, 30px);
 }
 
 .mah-tile.board-tile:hover {
@@ -496,11 +464,8 @@ select {
   margin: 0 auto;
   border: 2px solid #78987a;
   border-radius: 14px;
-  background:
-    radial-gradient(ellipse at center, #23714e, #15533a 75%, #10452f);
-  box-shadow:
-    inset 0 0 26px #092d20aa,
-    0 6px 18px #06180f55;
+  background: radial-gradient(ellipse at center, #23714e, #15533a 75%, #10452f);
+  box-shadow: inset 0 0 26px #092d20aa, 0 6px 18px #06180f55;
 }
 
 /* Solitaire */
@@ -760,12 +725,7 @@ select {
   }
 
   .mah-tray .mah-tile .tile-symbol {
-    font-size: 24px;
-  }
-
-  .mah-tray .mah-tile .tile-label {
-    font-size: 11px;
-    padding: 2px 5px;
+    font-size: 28px;
   }
 
   .mahjong-board {
@@ -776,12 +736,7 @@ select {
   }
 
   .mah-tile.board-tile .tile-symbol {
-    font-size: 20px;
-  }
-
-  .mah-tile.board-tile .tile-label {
-    font-size: 9px;
-    padding: 1px 3px;
+    font-size: 23px;
   }
 
   .solitaire-board {
@@ -801,12 +756,7 @@ select {
   }
 
   .mah-tile.board-tile .tile-symbol {
-    font-size: 17px;
-  }
-
-  .mah-tile.board-tile .tile-label {
-    font-size: 8px;
-    padding: 1px 2px;
+    font-size: 20px;
   }
 
   .mah-tray {
@@ -818,11 +768,7 @@ select {
   }
 
   .mah-tray .mah-tile .tile-symbol {
-    font-size: 22px;
-  }
-
-  .mah-tray .mah-tile .tile-label {
-    font-size: 10px;
+    font-size: 25px;
   }
 
   .timer {
@@ -864,11 +810,7 @@ select {
   }
 
   .mah-tray .mah-tile .tile-symbol {
-    font-size: 20px;
-  }
-
-  .mah-tray .mah-tile .tile-label {
-    font-size: 10px;
+    font-size: 22px;
   }
 
   .mahjong-board {
@@ -878,10 +820,6 @@ select {
   }
 
   .mah-tile.board-tile .tile-symbol {
-    font-size: 16px;
-  }
-
-  .mah-tile.board-tile .tile-label {
-    font-size: 8px;
+    font-size: 19px;
   }
 }
