@@ -41,7 +41,6 @@ button {
   touch-action: manipulation;
 }
 
-/* Kezdőképernyő önállóan görgethető mobilon */
 .app {
   width: 100%;
   height: 100vh;
@@ -49,6 +48,7 @@ button {
   overflow: hidden;
 }
 
+/* Kezdőképernyő: mobilon is végiggörgethető */
 .home-screen {
   width: 100%;
   height: 100vh;
@@ -209,13 +209,13 @@ select {
   font-weight: 750;
 }
 
-.size-picker {
+.game-settings {
   margin-top: 20px;
   display: grid;
   gap: 6px;
 }
 
-.size-picker select {
+.game-settings select {
   width: 100%;
 }
 
@@ -342,7 +342,7 @@ select {
   flex-direction: column;
 }
 
-/* Mahjong információs sor és tálca */
+/* Mahjong tálca és információ */
 .mahjong-area {
   overflow: hidden;
 }
@@ -446,10 +446,6 @@ select {
   font-size: var(--symbol-size, 30px);
 }
 
-.mah-tile.board-tile:hover {
-  filter: brightness(1.06);
-}
-
 .mah-tile.blocked {
   filter: brightness(.58) saturate(.7);
 }
@@ -463,7 +459,7 @@ select {
   cursor: default;
 }
 
-/* Tábla saját görgetőterülete */
+/* Görgethető játéktábla */
 .board-scroll {
   flex: 1;
   min-width: 0;
@@ -690,7 +686,7 @@ select {
   font-size: clamp(1rem, 5vw, 2rem);
 }
 
-/* A húzópakliban maradt kártyák száma */
+/* A húzópakliban maradt lapok száma */
 .stock-count {
   position: absolute;
   z-index: 10;
