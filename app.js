@@ -1,8 +1,9 @@
 "use strict";
 
 (() => {
-  const STORAGE_KEY = "csaladiJatekok_v11";
+  const STORAGE_KEY = "csaladiJatekok_v12";
   const OLD_KEYS = [
+    "csaladiJatekok_v11",
     "csaladiJatekok_v10",
     "csaladiJatekok_v9",
     "csaladiJatekok_v8",
@@ -84,7 +85,6 @@
   let mahStartedAt = 0;
   let mahTimerHandle = null;
   let mahResizeObserver = null;
-  let lastMahLayoutKey = "";
 
   let stock = [];
   let waste = [];
@@ -278,8 +278,7 @@
   }
 
   function createMahjongPositions(size) {
-    const config = mahjongLayoutConfig(size);
-    const { cols, rows, upper } = config;
+    const { cols, rows, upper } = mahjongLayoutConfig(size);
     const baseCount = size - upper;
     const positions = [];
 
@@ -291,21 +290,17 @@
       });
     }
 
-    const candidateBases = positions.filter(pos =>
+    const candidates = positions.filter(pos =>
       pos.x >= Math.floor(cols * 0.25) &&
       pos.x < Math.ceil(cols * 0.75) &&
       pos.y >= Math.floor(rows * 0.2) &&
       pos.y < Math.ceil(rows * 0.8)
     );
 
-    shuffle(candidateBases);
+    shuffle(candidates);
 
-    candidateBases.slice(0, upper).forEach(pos => {
-      positions.push({
-        x: pos.x,
-        y: pos.y,
-        layer: 1
-      });
+    candidates.slice(0, upper).forEach(pos => {
+      positions.push({ x: pos.x, y: pos.y, layer: 1 });
     });
 
     return { positions, cols, rows };
@@ -320,13 +315,10 @@
       throw new Error("Nincs elegendő különböző lapkakép ehhez a táblamérethez.");
     }
 
-    const selectedFaces = facePool.slice(0, pairCount);
     const deck = [];
-
-    selectedFaces.forEach(face => {
+    facePool.slice(0, pairCount).forEach(face => {
       deck.push({ ...face }, { ...face });
     });
-
     shuffle(deck);
 
     const tiles = positions.map((position, index) => ({
@@ -363,7 +355,6 @@
     mahMatchedPairs = 0;
     mahGameOver = false;
     mahWon = false;
-    lastMahLayoutKey = "";
 
     $("gameLevel").textContent =
       `${player().name} · ${player().mahLevel}. szint · ${mahSize} lapka`;
@@ -372,7 +363,8 @@
     updateMahjongTimer(true);
     updateMahUndoButton();
     connectMahjongResize();
-    renderMahjong();
+
+    requestAnimationFrame(() => renderMahjong());
   }
 
   function isMahjongTileFree(tile) {
@@ -417,29 +409,14 @@
 
     const fitWidth =
       (availableWidth - (mahCols - 1) * gapX - 16) / mahCols;
-
     const fitHeight =
       (availableHeight - (mahRows - 1) * gapY - 16) /
       (mahRows * aspect);
 
-    /*
-     * Lapkák a kijelzőhöz igazodnak, de nem nőnek túl nagyra.
-     * A szélesség és magasság alapján választjuk ki a biztonságosan
-     * elférő legnagyobb méretet.
-     */
     const tileW = Math.max(22, Math.floor(Math.min(112, fitWidth, fitHeight)));
     const tileH = Math.round(tileW * aspect);
     const layerOffset = Math.max(3, Math.round(tileW * 0.09));
     const symbolSize = Math.max(17, Math.round(tileW * 0.68));
-
-    const key = [
-      scroller.clientWidth,
-      scroller.clientHeight,
-      mahCols,
-      mahRows,
-      tileW,
-      tileH
-    ].join(":");
 
     board.style.setProperty("--tile-w", `${tileW}px`);
     board.style.setProperty("--tile-h", `${tileH}px`);
@@ -447,23 +424,20 @@
     board.style.setProperty("--tile-gap-y", `${gapY}px`);
     board.style.setProperty("--symbol-size", `${symbolSize}px`);
 
-    return { tileW, tileH, gapX, gapY, layerOffset, key };
+    return { tileW, tileH, gapX, gapY, layerOffset };
   }
 
   function renderMahjong() {
     const board = $("mahjongBoard");
     if (!board) return;
 
-    const layout = calculateMahjongTileSize();
-    const { tileW, tileH, gapX, gapY, layerOffset } = layout;
+    const { tileW, tileH, gapX, gapY, layerOffset } =
+      calculateMahjongTileSize();
 
-    const boardWidth =
-      mahCols * tileW + (mahCols - 1) * gapX + 16 + layerOffset;
-    const boardHeight =
-      mahRows * tileH + (mahRows - 1) * gapY + 16 + layerOffset;
-
-    board.style.width = `${boardWidth}px`;
-    board.style.height = `${boardHeight}px`;
+    board.style.width =
+      `${mahCols * tileW + (mahCols - 1) * gapX + 16 + layerOffset}px`;
+    board.style.height =
+      `${mahRows * tileH + (mahRows - 1) * gapY + 16 + layerOffset}px`;
     board.innerHTML = "";
 
     mahTiles.forEach((tile, index) => {
@@ -473,13 +447,8 @@
       button.type = "button";
       button.className = "mah-tile board-tile";
 
-      if (!isMahjongTileFree(tile)) {
-        button.classList.add("blocked");
-      }
-
-      if (mahSelected === index) {
-        button.classList.add("selected");
-      }
+      if (!isMahjongTileFree(tile)) button.classList.add("blocked");
+      if (mahSelected === index) button.classList.add("selected");
 
       button.style.left =
         `${8 + tile.x * (tileW + gapX) + tile.layer * layerOffset}px`;
@@ -495,7 +464,10 @@
     });
 
     $("mahRemaining").textContent =
-      `Hátralévő lapka: ${mahTiles.filter(tile => !tile.removed).length + mahTray.filter(Boolean).length}`;
+      `Hátralévő lapka: ${
+        mahTiles.filter(tile => !tile.removed).length +
+        mahTray.filter(Boolean).length
+      }`;
     $("mahMatched").textContent = `Párok: ${mahMatchedPairs}`;
 
     renderTray();
@@ -576,6 +548,7 @@
     );
 
     if (matchingTrayIndex !== -1) {
+      // A táblán kiválasztott lap és a tálcabeli pár eltűnik.
       tile.removed = true;
       mahTray[matchingTrayIndex] = null;
       mahSelected = null;
@@ -605,8 +578,11 @@
       return;
     }
 
+    // Fontos javítás: a lap a tálcára kerül, és eltűnik a tábláról.
     mahTray[emptyIndex] = { ...tile };
+    tile.removed = true;
     mahSelected = null;
+
     clearMessage();
     renderMahjong();
 
@@ -618,6 +594,7 @@
         "A táblán elfogytak a lapkák, de a tálcán maradt páratlan lapka. Keverd újra a leosztást.",
         0
       );
+      renderMahjong();
       return;
     }
 
@@ -826,6 +803,7 @@
       return pile;
     });
 
+    // 52 lapból 28 kerül az oszlopokba, 24 a húzópakliba.
     stock = deck;
     waste = [];
     foundations = [[], [], [], []];
@@ -877,10 +855,20 @@
       : '<span class="stock-label">↻</span>';
     stockButton.setAttribute(
       "aria-label",
-      stock.length ? "Lap húzása" : "Pakli visszaforgatása"
+      stock.length
+        ? `Lap húzása, ${stock.length} lap maradt`
+        : `Pakli visszaforgatása, ${waste.length} lap`
     );
     stockButton.addEventListener("click", drawStock);
     stockSlot.appendChild(stockButton);
+
+    // Látható számláló: kezdetben 24, húzás után csökken.
+    const count = document.createElement("span");
+    count.className = "stock-count";
+    count.textContent = String(stock.length);
+    count.setAttribute("aria-label", `${stock.length} lap maradt a húzópakliban`);
+    stockSlot.appendChild(count);
+
     board.appendChild(stockSlot);
 
     const wasteSlot = document.createElement("div");
