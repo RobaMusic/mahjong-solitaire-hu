@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#123c30">
   <title>Családi játékok</title>
-  <link rel="stylesheet" href="./styles.css?v=12">
-  <script src="./app.js?v=12" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=13">
+  <script src="./app.js?v=13" defer></script>
 </head>
 <body>
   <main class="app">
@@ -42,7 +42,7 @@
           </button>
         </div>
 
-        <div class="size-picker">
+        <div id="mahjongSettings" class="game-settings">
           <label for="mahSize">Mahjong-tábla mérete</label>
           <select id="mahSize">
             <option value="36">36 lapka · rövid</option>
@@ -55,12 +55,23 @@
           </span>
         </div>
 
+        <div id="solitaireSettings" class="game-settings" hidden>
+          <label for="solDrawMode">Húzási mód</label>
+          <select id="solDrawMode">
+            <option value="1">Egyesével húzás</option>
+            <option value="3">Hármasával húzás</option>
+          </select>
+          <span class="size-note">
+            Hármasával húzásnál egyszerre három lap fordul fel; csak a legfelső, látható lap játszható ki.
+          </span>
+        </div>
+
         <button id="startGame" class="button start-button" type="button">
           Játék indítása
         </button>
 
         <p class="home-footer">
-          A profilok és a szintek ezen az eszközön, ebben a böngészőben tárolódnak.
+          A profilok és a haladás ezen az eszközön, ebben a böngészőben tárolódnak.
         </p>
       </section>
     </section>
