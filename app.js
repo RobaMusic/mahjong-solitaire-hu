@@ -1,8 +1,9 @@
 "use strict";
 
 (() => {
-  const STORAGE_KEY = "csaladiJatekok_v12";
+  const STORAGE_KEY = "csaladiJatekok_v13";
   const OLD_KEYS = [
+    "csaladiJatekok_v12",
     "csaladiJatekok_v11",
     "csaladiJatekok_v10",
     "csaladiJatekok_v9",
@@ -24,7 +25,8 @@
         name: "Játékos 1",
         mahLevel: 1,
         solLevel: 1,
-        mahSize: 36
+        mahSize: 36,
+        solDrawMode: 1
       }],
       active: 0
     };
@@ -53,7 +55,8 @@
         solLevel: Math.max(1, Number(user.solLevel) || 1),
         mahSize: [36, 72, 108, 144].includes(Number(user.mahSize))
           ? Number(user.mahSize)
-          : 36
+          : 36,
+        solDrawMode: Number(user.solDrawMode) === 3 ? 3 : 1
       }));
 
       saved.active = Math.max(
@@ -150,6 +153,7 @@
     $("mahHomeLevel").textContent = `Mahjong · ${player().mahLevel}. szint`;
     $("solHomeLevel").textContent = `Solitaire · ${player().solLevel}. szint`;
     $("mahSize").value = String(player().mahSize);
+    $("solDrawMode").value = String(player().solDrawMode);
   }
 
   function chooseGame(game) {
@@ -158,6 +162,9 @@
     document.querySelectorAll(".game-choice").forEach(button => {
       button.classList.toggle("selected", button.dataset.game === game);
     });
+
+    $("mahjongSettings").hidden = game !== "mahjong";
+    $("solitaireSettings").hidden = game !== "solitaire";
   }
 
   function updateSolUndoButton() {
@@ -180,6 +187,12 @@
     }
   });
 
+  $("solDrawMode").addEventListener("change", event => {
+    const mode = Number(event.target.value) === 3 ? 3 : 1;
+    player().solDrawMode = mode;
+    save();
+  });
+
   $("addProfile").addEventListener("click", () => {
     const name = prompt("Írd be a játékos nevét:");
     if (!name || !name.trim()) return;
@@ -188,7 +201,8 @@
       name: name.trim().slice(0, 24),
       mahLevel: 1,
       solLevel: 1,
-      mahSize: 36
+      mahSize: 36,
+      solDrawMode: 1
     });
 
     data.active = data.users.length - 1;
@@ -363,8 +377,7 @@
     updateMahjongTimer(true);
     updateMahUndoButton();
     connectMahjongResize();
-
-    requestAnimationFrame(() => renderMahjong());
+    requestAnimationFrame(renderMahjong);
   }
 
   function isMahjongTileFree(tile) {
@@ -541,14 +554,12 @@
     if (!isMahjongTileFree(tile)) return;
 
     recordMahjongUndo();
-    mahSelected = index;
 
     const matchingTrayIndex = mahTray.findIndex(
       held => held && held.id === tile.id
     );
 
     if (matchingTrayIndex !== -1) {
-      // A táblán kiválasztott lap és a tálcabeli pár eltűnik.
       tile.removed = true;
       mahTray[matchingTrayIndex] = null;
       mahSelected = null;
@@ -578,7 +589,10 @@
       return;
     }
 
-    // Fontos javítás: a lap a tálcára kerül, és eltűnik a tábláról.
+    /*
+     * Egy koppintás: a lap a tálcába kerül és az eredeti helyéről
+     * eltűnik. Így nem választható ki másodszor ugyanaz a táblalap.
+     */
     mahTray[emptyIndex] = { ...tile };
     tile.removed = true;
     mahSelected = null;
@@ -803,7 +817,7 @@
       return pile;
     });
 
-    // 52 lapból 28 kerül az oszlopokba, 24 a húzópakliba.
+    // 52 kártyából 28 oszlopokba kerül, 24 a húzópakliba.
     stock = deck;
     waste = [];
     foundations = [[], [], [], []];
@@ -812,9 +826,9 @@
     lastTap = { key: "", time: 0 };
     solitaireWon = false;
 
-    const level = player().solLevel;
+    const drawMode = player().solDrawMode === 3 ? 3 : 1;
     $("gameLevel").textContent =
-      `${player().name} · ${level}. szint · húzás ${level < 3 ? "1" : "3"}`;
+      `${player().name} · ${player().solLevel}. szint · húzás ${drawMode}`;
 
     renderSolitaire();
   }
@@ -862,12 +876,14 @@
     stockButton.addEventListener("click", drawStock);
     stockSlot.appendChild(stockButton);
 
-    // Látható számláló: kezdetben 24, húzás után csökken.
-    const count = document.createElement("span");
-    count.className = "stock-count";
-    count.textContent = String(stock.length);
-    count.setAttribute("aria-label", `${stock.length} lap maradt a húzópakliban`);
-    stockSlot.appendChild(count);
+    const countBadge = document.createElement("span");
+    countBadge.className = "stock-count";
+    countBadge.textContent = String(stock.length);
+    countBadge.setAttribute(
+      "aria-label",
+      `${stock.length} lap maradt a húzópakliban`
+    );
+    stockSlot.appendChild(countBadge);
 
     board.appendChild(stockSlot);
 
@@ -915,17 +931,17 @@
       const holder = document.createElement("div");
       holder.className = "pile tableau";
 
-      if (!pile.length && selected) {
-        holder.classList.add("empty-target");
-      }
+      if (!pile.length && selected) holder.classList.add("empty-target");
 
       const height = pile.length
         ? cardHeight + pile.reduce(
-            (sum, card) => sum + (card.faceUp ? stepUp : stepDown), 0
+            (sum, card) => sum + (card.faceUp ? stepUp : stepDown),
+            0
           ) + 8
         : cardHeight + 8;
 
       holder.style.height = `${height}px`;
+
       holder.addEventListener("click", event => {
         if (event.target === holder) moveToTableau(column);
       });
@@ -988,7 +1004,11 @@
     recordSolUndo();
 
     if (!stock.length) {
-      stock = waste.reverse().map(card => ({ ...card, faceUp: false }));
+      // A dobópakli visszaforgatásakor mindegyik lap újra húzható.
+      stock = waste.reverse().map(card => ({
+        ...card,
+        faceUp: false
+      }));
       waste = [];
       selected = null;
       lastTap = { key: "", time: 0 };
@@ -996,9 +1016,9 @@
       return;
     }
 
-    const count = player().solLevel < 3 ? 1 : 3;
+    const drawCount = player().solDrawMode === 3 ? 3 : 1;
 
-    for (let i = 0; i < count && stock.length; i++) {
+    for (let i = 0; i < drawCount && stock.length; i++) {
       const card = stock.pop();
       card.faceUp = true;
       waste.push(card);
@@ -1011,6 +1031,7 @@
 
   function flipTop(column) {
     const pile = tableau[column];
+
     if (!pile.length || pile[pile.length - 1].faceUp) return;
 
     recordSolUndo();
@@ -1046,6 +1067,7 @@
     }
 
     if (selected.type === "foundation") {
+      // A célkupacból a legfelső lapot vissza lehet venni.
       const card = foundations[selected.index].pop();
       return card ? [card] : [];
     }
@@ -1068,15 +1090,19 @@
     if (!selected) return false;
 
     const cards = selectedSolCards();
+
     if (!cards.length || cards.some(card => !card.faceUp)) return false;
     if (selected.type === "tableau" && selected.column === column) return false;
 
     const first = cards[0];
     const destination = tableau[column];
 
-    if (!destination.length) return first.rank === 13;
+    if (!destination.length) {
+      return first.rank === 13;
+    }
 
     const top = destination[destination.length - 1];
+
     return top.faceUp &&
       isRed(top) !== isRed(first) &&
       top.rank === first.rank + 1;
@@ -1104,7 +1130,9 @@
     const top = pile[pile.length - 1];
 
     if (!top) return card.rank === 1;
-    return top.suit === card.suit && card.rank === top.rank + 1;
+
+    return top.suit === card.suit &&
+      card.rank === top.rank + 1;
   }
 
   function moveToFoundation(index) {
@@ -1147,9 +1175,11 @@
       } else {
         showMessage("Ez a lap nem tehető erre a célkupacra.");
       }
+
       return;
     }
 
+    // Kijelöléskor a célkupac tetején lévő lap válik mozgathatóvá.
     selected = { type: "foundation", index };
     clearMessage();
     renderSolitaire();
@@ -1157,19 +1187,25 @@
 
   function detectDouble(key) {
     const now = Date.now();
-    const double = lastTap.key === key && now - lastTap.time < 500;
+    const isDouble = lastTap.key === key && now - lastTap.time < 500;
     lastTap = { key, time: now };
-    return double;
+    return isDouble;
   }
 
   function tapWaste() {
     if (detectDouble("waste")) {
-      if (!selected || selected.type !== "waste") selected = { type: "waste" };
+      if (!selected || selected.type !== "waste") {
+        selected = { type: "waste" };
+      }
+
       if (!autoMoveSelected()) renderSolitaire();
       return;
     }
 
-    selected = selected?.type === "waste" ? null : { type: "waste" };
+    selected = selected?.type === "waste"
+      ? null
+      : { type: "waste" };
+
     renderSolitaire();
   }
 
@@ -1182,7 +1218,10 @@
         selected.column === column &&
         selected.index === index;
 
-      if (!alreadySelected) selected = { type: "tableau", column, index };
+      if (!alreadySelected) {
+        selected = { type: "tableau", column, index };
+      }
+
       if (!autoMoveSelected()) renderSolitaire();
       return;
     }
@@ -1223,16 +1262,25 @@
         canMoveToFoundation(index, cards[0])
       );
 
-      if (foundationIndex !== -1) return moveToFoundation(foundationIndex);
+      if (foundationIndex !== -1) {
+        return moveToFoundation(foundationIndex);
+      }
     }
 
     const first = cards[0];
 
     const target = tableau.findIndex((pile, index) => {
-      if (selected.type === "tableau" && selected.column === index) return false;
+      if (
+        selected.type === "tableau" &&
+        selected.column === index
+      ) {
+        return false;
+      }
+
       if (!pile.length) return first.rank === 13;
 
       const top = pile[pile.length - 1];
+
       return top.faceUp &&
         isRed(top) !== isRed(first) &&
         top.rank === first.rank + 1;
@@ -1287,9 +1335,9 @@
       if (didMove) continue;
 
       if (stock.length) {
-        const count = player().solLevel < 3 ? 1 : 3;
+        const drawCount = player().solDrawMode === 3 ? 3 : 1;
 
-        for (let i = 0; i < count && stock.length; i++) {
+        for (let i = 0; i < drawCount && stock.length; i++) {
           const card = stock.pop();
           card.faceUp = true;
           waste.push(card);
@@ -1299,7 +1347,10 @@
       }
 
       if (waste.length && !recycled) {
-        stock = waste.reverse().map(card => ({ ...card, faceUp: false }));
+        stock = waste.reverse().map(card => ({
+          ...card,
+          faceUp: false
+        }));
         waste = [];
         recycled = true;
         continue;
@@ -1337,7 +1388,9 @@
     save();
     updateHome();
 
-    $("gameLevel").textContent = `${player().name} · ${completed}. szint kész`;
+    $("gameLevel").textContent =
+      `${player().name} · ${completed}. szint kész`;
+
     showMessage("Gratulálok! Minden lap a helyére került.", 6000);
   }
 
